@@ -54,7 +54,7 @@ export default function HomePanel({
         <h1 className="home-title">Academic Paper Checker</h1>
         <div className="setup-loading">
           <span className="setup-spinner" />
-          <span>Python CLI を確認中...</span>
+          <span>CLI を確認中...</span>
         </div>
       </div>
     );
@@ -65,22 +65,22 @@ export default function HomePanel({
     return (
       <div className="home-panel">
         <h1 className="home-title">Academic Paper Checker</h1>
-        <p className="home-subtitle">学術論文チェック v0.5.0</p>
+        <p className="home-subtitle">学術論文チェック v0.6.0</p>
 
         <div className="setup-warning-box">
-          <h2>Python CLI (pra-cli) が見つかりません</h2>
+          <h2>処理エンジン (Rust CLI / pra-cli-rs) の確認に失敗しました</h2>
           <p>
-            このツールの原稿チェック処理エンジン（Python CLI）がインストールされていません。<br />
-            下のボタンをクリックすると、自動的にインストールされます。
+            同梱の Rust CLI（<code>pra-cli-rs</code>）を起動できませんでした。<br />
+            アプリの再インストールを行うか、レガシー Python CLI が必要な場合のみ下のボタンを実行してください。
           </p>
           <button className="setup-install-btn" onClick={onRunSetup}>
-            Python CLI をインストール
+            レガシー Python CLI をインストール
           </button>
         </div>
 
         <div className="setup-manual-instructions">
           <p style={{ fontSize: "13px", color: "var(--muted-foreground)", margin: "0 0 8px 0" }}>
-            手動でインストールする場合は、コマンドプロンプトで以下を実行してください：
+            通常利用では Python は不要です。レガシー経路（<code>get-line-numbers</code> 等）を手動で導入する場合のみ実行してください：
           </p>
           <code>pip install git+https://github.com/soheidon/Academic-Paper-Checker.git#subdirectory=python</code>
         </div>
@@ -124,7 +124,7 @@ export default function HomePanel({
     return (
       <div className="home-panel">
         <h1 className="home-title">Academic Paper Checker</h1>
-        <p className="home-subtitle">学術論文チェック v0.5.0</p>
+        <p className="home-subtitle">学術論文チェック v0.6.0</p>
 
         {statusMessage && (
           <div className={`status-banner ${statusMessage.type}`}>
@@ -135,13 +135,13 @@ export default function HomePanel({
         <div className="setup-error-box">
           <h2>セットアップに失敗しました</h2>
           <p style={{ fontSize: "13px", color: "var(--foreground)", lineHeight: 1.6 }}>
-            Python CLI のインストール中にエラーが発生しました。
+            CLI の確認またはレガシー Python CLI のセットアップ中にエラーが発生しました。
             以下を確認してください：
           </p>
           <ul style={{ fontSize: "13px", color: "var(--foreground)", paddingLeft: 20, lineHeight: 1.8 }}>
-            <li>Python 3.11 以上がインストールされているか</li>
-            <li>pip が使用可能か（<code>pip --version</code>）</li>
-            <li>インターネットに接続されているか</li>
+            <li>同梱の <code>pra-cli-rs</code> がウイルス対策ソフト等でブロックされていないか</li>
+            <li>レガシー Python 経路を利用する場合: Python 3.11 以上および pip（<code>pip --version</code>）が利用可能か</li>
+            <li>インターネットに接続されているか（レガシー導入時）</li>
           </ul>
           <button className="setup-install-btn" onClick={onRunSetup} style={{ marginTop: 12 }}>
             再試行
@@ -152,7 +152,7 @@ export default function HomePanel({
 
         <div className="setup-manual-instructions">
           <p style={{ fontSize: "13px", color: "var(--muted-foreground)", margin: "0 0 8px 0" }}>
-            手動でインストールする場合は、コマンドプロンプトで以下を実行してください：
+            通常利用では Python は不要です。レガシー経路を手動で導入する場合のみ実行してください：
           </p>
           <code>pip install git+https://github.com/soheidon/Academic-Paper-Checker.git#subdirectory=python</code>
         </div>
@@ -164,7 +164,7 @@ export default function HomePanel({
   return (
     <div className="home-panel">
       <h1 className="home-title">Academic Paper Checker</h1>
-      <p className="home-subtitle">学術論文チェック v0.5.0</p>
+      <p className="home-subtitle">学術論文チェック v0.6.0</p>
 
       {statusMessage && (
         <div className={`status-banner ${statusMessage.type}`}>
@@ -181,7 +181,7 @@ export default function HomePanel({
           >
             {healthcheckStatus === "running"
               ? "接続確認中..."
-              : "Python CLI 接続確認"}
+              : "CLI 接続確認"}
           </button>
           {healthcheckStatus && healthcheckStatus !== "running" && (
             <span className={`status-chip ${healthcheckStatus === "ok" ? "ok" : "err"}`}>

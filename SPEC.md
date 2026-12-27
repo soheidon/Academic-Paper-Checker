@@ -11,8 +11,8 @@
 実装は以下を前提とする。
 
 ```text
-GUI: Tauri + TypeScript (React)
-処理エンジン: Python CLI (Click)
+GUI: Tauri v2 + TypeScript (React)
+処理エンジン: Rust CLI (`pra-cli-rs`, 77 コマンド移行済み) ※`get-line-numbers` のみレガシー Python 参照
 対象OS: Windows 11 を主対象とする
 入力原稿: docx + Wordから保存した行番号付きPDF
 出力: Markdown / JSON / 作業フォルダ
@@ -55,13 +55,13 @@ Academic Paper Checker は、学術論文の投稿前に、構成、表現、方
 ### 2.1 採用技術
 
 ```text
-Tauri v2 + React TypeScript + Python CLI
+Tauri v2 + React TypeScript + Rust CLI (`pra-cli-rs`)
 ```
 
 | 層 | 技術 | 役割 |
 |---|---|---|
-| GUI | Tauri v2 + React + TypeScript | 画面表示、ファイル選択、状態管理、CLI 呼び出し |
-| 処理エンジン | Python 3.11+ + Click | docx/PDF前処理、文献DB照合、LLM呼び出し、マージ、出力 |
+| GUI | Tauri v2 + React + TypeScript | 画面表示、ファイル選択、状態管理、CLI 呼び出し（`cliClient.ts` 集約） |
+| 処理エンジン | Rust CLI (`pra-cli-rs`) | docx前処理、文献DB照合、LLM呼び出し、マージ、出力（77 コマンド移行済み。`get-line-numbers` のみ外部 `pdfium.dll` 配置までレガシー Python 参照） |
 | 通信 | subprocess + NDJSON | CLI を subprocess として起動し、標準出力で JSON Lines を授受 |
 
 ### 2.2 Tauri GUI の役割
@@ -73,11 +73,13 @@ Tauri v2 + React TypeScript + Python CLI
 - 各処理ボタン（前処理、文献DB照合、チェック実行、マージ）
 - 進捗表示（プログレスバー、ステータスチップ）
 - Markdown 結果表示
-- Python CLI の subprocess 呼び出し
+- CLI（標準: `pra-cli-rs`、レガシー経路のみ Python CLI）の subprocess 呼び出し
 - 処理ログ表示（ボトムログペイン）
 - 状態管理（全 state は App.tsx に集約）
 
-### 2.3 Python CLI の役割
+### 2.3 Rust CLI（`pra-cli-rs`）の役割（標準）
+
+※ 77 コマンドを移行済み。`get-line-numbers`（外部 `pdfium.dll` 配置待ち）のみレガシー Python CLI を参照する。
 
 - docx 本文抽出
 - PDF 行番号抽出
@@ -95,12 +97,12 @@ Tauri v2 + React TypeScript + Python CLI
 
 ### 2.4 通信プロトコル
 
-Tauri から Python CLI を subprocess として起動し、標準出力で JSON Lines（NDJSON）を授受する。
+Tauri から Rust CLI `pra-cli-rs`（レガシー `get-line-numbers` のみ Python CLI）を subprocess として起動し、標準出力で JSON Lines（NDJSON）を授受する。
 
 ```text
 Tauri GUI
 ↓
-Python CLI を subprocess として起動
+Rust CLI (`pra-cli-rs`) を subprocess として起動（`cliClient.ts` 経由）
 ↓
 入力は CLI引数 で渡す
 ↓
@@ -784,7 +786,7 @@ Markdown から変換したプレーンテキスト。罫線に Unicode ボッ�
 
 - OS の資格情報ストア（Windows Credential Manager / DPAPI）に保存
 - `project.json` や平文設定ファイルには保存しない
-- Python CLI へは環境変数または一時ファイルで受け渡し（一時ファイルは処理終了後に削除）
+- CLI（`pra-cli-rs` / レガシー経路は Python CLI）へは環境変数または引数で受け渡し
 
 ### 11.5 注意文言（アプリ内表示）
 
@@ -833,7 +835,7 @@ Markdown から変換したプレーンテキスト。罫線に Unicode ボッ�
 
 ## 13. MVP 範囲と実装状況
 
-### 13.1 実装済み（v0.3.0）
+### 13.1 実装済み（v0.3.0 時点の履歴。v0.6.0 では 77 コマンドを `pra-cli-rs` へ移行済み）
 
 | 機能 | 状況 |
 |---|---|
@@ -842,7 +844,7 @@ Markdown から変換したプレーンテキスト。罫線に Unicode ボッ�
 | プログレスバー（クリック可能ステップ） | ✅ |
 | ボトムログペイン | ✅ |
 | プロジェクトヘッダー表示 | ✅ |
-| Python CLI (Click) subprocess 実行 | ✅ |
+| Python CLI (Click) subprocess 実行（v0.3.0 時点。v0.6.0 では `pra-cli-rs` 標準） | ✅ |
 | `healthcheck` / `init-project` / `validate-input` / `attach-source` | ✅ |
 | 3入力モード（docx_only/docx_with_pdf/docx_with_line_numbered_pdf） | ✅ |
 | 既存プロジェクト開く（project.json + 全出力ファイルの状態復元） | ✅ |

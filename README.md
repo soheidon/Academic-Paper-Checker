@@ -13,7 +13,7 @@
 
 ## 現在の状態
 
-**v0.5.0** — 原稿チェックパイプラインが実装済み。以下の機能が利用可能です：
+**v0.6.0** — バックエンド処理エンジンを同梱 Rust CLI（`pra-cli-rs`、77 コマンド移行済み）へ切り替え済み。以下の機能が利用可能です：
 
 - プロジェクトの作成・開く・状態復元
 - docx/PDF ファイルの検証と取り込み（3入力モード対応）
@@ -34,25 +34,17 @@
 
 ## インストール方法
 
-### 1. Python 3.11 以上をインストール
-
-まだインストールしていない場合は [python.org](https://www.python.org/downloads/) からダウンロードしてください。
-インストール時に「Add Python to PATH」にチェックを入れてください。
-
-### 2. Academic Paper Checker をインストール
+### 1. Academic Paper Checker をインストール
 
 [Releases](https://github.com/soheidon/Academic-Paper-Checker/releases) から最新の `Academic Paper Checker_x.x.x_x64-setup.exe` をダウンロードして実行します。
 
-### 3. 起動
+通常利用では **Python のインストールは不要** です（同梱の Rust CLI `pra-cli-rs` が標準で動作します）。
+
+### 2. 起動
 
 スタートメニューまたはデスクトップの **Academic Paper Checker** を起動してください。
 
-初回起動時に Python CLI（`pra-cli`）が自動検出されます。見つからない場合は、アプリ内の「Python CLI をインストール」ボタンをクリックするだけで自動セットアップが完了します。
-
-> **手動セットアップ（必要な場合のみ）**: 自動セットアップが失敗した場合は、コマンドプロンプトで以下を実行してください：
-> ```bash
-> pip install git+https://github.com/soheidon/Academic-Paper-Checker.git#subdirectory=python
-> ```
+> **注記（レガシー Python 経路）**: 77 コマンドは Rust CLI（`pra-cli-rs`）で動作します。PDF 行番号抽出（`get-line-numbers`）および `figure_table` の補助 PDF 抽出は外部バイナリ `pdfium.dll` 配置まで未移行のため、`python/` ディレクトリはレガシー参照として保持しています。
 
 > **開発者向け**: ソースコードからビルドする場合は、`git clone` 後 `cd app && npm install && npm run tauri build` でビルドできます（Node.js 20+ と Rust が必要です）。
 
@@ -78,7 +70,7 @@
 ## 動作環境
 
 - **OS**: Windows 11（主対象）
-- **Python**: 3.11 以上
+- **処理エンジン**: 同梱 Rust CLI（`pra-cli-rs`）。レガシー `get-line-numbers` 利用時のみ Python 3.11+ が必要
 
 ## 注意事項
 

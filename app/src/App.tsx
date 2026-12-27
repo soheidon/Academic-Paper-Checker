@@ -725,7 +725,7 @@ function App() {
       setSetupLog((prev) => prev + "\n\nエラー:\n" + msg);
       setSetupPhase("error");
       setHealthcheckStatus("error");
-      setStatusMessage({ text: "Python CLI のセットアップに失敗しました。", type: "error" });
+      setStatusMessage({ text: "CLI のセットアップに失敗しました。", type: "error" });
       addLog({ event: "error", message: msg });
     }
   };
