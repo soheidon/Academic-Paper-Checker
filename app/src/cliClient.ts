@@ -39,8 +39,23 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "preprocess-docx",
   "preprocess-numbering",
   "preprocess-sections",
-  // Phase 3B: citation extraction
+  // Phase 3B: citation extraction & local review actions
   "extract-citations",
+  "accept-reference-candidate",
+  "accept-reference-as-is",
+  "accept-llm-reference-candidate",
+  "accept-llm-search-result",
+  "defer-reference",
+  "citation-db-unmatched-export",
+  // Phase 4A: literature DB connection tests
+  "test-google-books",
+  "test-pubmed",
+  "test-semantic-scholar",
+  "test-db",
+  // Phase 4B: literature DB verification clients
+  "citation-db-crossref",
+  "citation-db-pubmed",
+  "citation-db-semantic-scholar",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */

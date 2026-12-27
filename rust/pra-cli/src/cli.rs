@@ -207,4 +207,139 @@ pub enum Commands {
         #[arg(long)]
         project: String,
     },
+
+    /// Accept a manually selected database candidate for a reference.
+    AcceptReferenceCandidate {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "reference-id")]
+        reference_id: String,
+
+        #[arg(long = "candidate-id")]
+        candidate_id: String,
+    },
+
+    /// Accept a reference as-is without a database candidate.
+    AcceptReferenceAsIs {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "reference-id")]
+        reference_id: String,
+
+        #[arg(long, default_value = "")]
+        reason: String,
+    },
+
+    /// Accept an LLM-repaired reference candidate.
+    AcceptLlmReferenceCandidate {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "reference-id")]
+        reference_id: String,
+    },
+
+    /// Accept an LLM search result as the verified reference.
+    AcceptLlmSearchResult {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "reference-id")]
+        reference_id: String,
+    },
+
+    /// Defer a reference for later review.
+    DeferReference {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "reference-id")]
+        reference_id: String,
+
+        #[arg(long)]
+        reason: String,
+
+        #[arg(long, default_value = "")]
+        note: String,
+    },
+
+    /// Export unmatched references as CSV or JSON for analysis.
+    CitationDbUnmatchedExport {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long, default_value = "csv")]
+        format: String,
+    },
+
+    /// Lightweight connection test against the Google Books API.
+    TestGoogleBooks {
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Test connection to PubMed / NCBI E-utilities API.
+    TestPubmed {
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long)]
+        email: Option<String>,
+
+        #[arg(long = "email-env")]
+        email_env: Option<String>,
+
+        #[arg(long)]
+        tool: Option<String>,
+    },
+
+    /// Test connection to Semantic Scholar API.
+    TestSemanticScholar {
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Test connection to an external database (e.g., pubmed).
+    TestDb {
+        #[arg(long)]
+        db: String,
+
+        #[arg(long, default_value = "cancer")]
+        query: String,
+    },
+
+    /// Verify references against the Crossref REST API.
+    CitationDbCrossref {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Verify references against PubMed / NCBI E-utilities API.
+    CitationDbPubmed {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Verify references against Semantic Scholar Academic Graph API.
+    CitationDbSemanticScholar {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
 }

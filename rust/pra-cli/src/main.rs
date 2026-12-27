@@ -104,6 +104,97 @@ fn main() {
         Commands::ExtractCitations { project } => {
             lib::commands::citations::cmd_extract_citations(&project);
         }
+        Commands::AcceptReferenceCandidate {
+            project,
+            reference_id,
+            candidate_id,
+        } => {
+            lib::commands::citations::cmd_accept_reference_candidate(
+                &project,
+                &reference_id,
+                &candidate_id,
+            );
+        }
+        Commands::AcceptReferenceAsIs {
+            project,
+            reference_id,
+            reason,
+        } => {
+            lib::commands::citations::cmd_accept_reference_as_is(&project, &reference_id, &reason);
+        }
+        Commands::AcceptLlmReferenceCandidate {
+            project,
+            reference_id,
+        } => {
+            lib::commands::citations::cmd_accept_llm_reference_candidate(&project, &reference_id);
+        }
+        Commands::AcceptLlmSearchResult {
+            project,
+            reference_id,
+        } => {
+            lib::commands::citations::cmd_accept_llm_search_result(&project, &reference_id);
+        }
+        Commands::DeferReference {
+            project,
+            reference_id,
+            reason,
+            note,
+        } => {
+            lib::commands::citations::cmd_defer_reference(&project, &reference_id, &reason, &note);
+        }
+        Commands::CitationDbUnmatchedExport { project, format } => {
+            lib::commands::citations::cmd_citation_db_unmatched_export(&project, &format);
+        }
+        Commands::TestGoogleBooks {
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::db_test::cmd_test_google_books(api_key.as_deref(), api_key_env.as_deref());
+        }
+        Commands::TestPubmed {
+            api_key,
+            api_key_env,
+            email,
+            email_env,
+            tool,
+        } => {
+            lib::commands::db_test::cmd_test_pubmed(
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                email.as_deref(),
+                email_env.as_deref(),
+                tool.as_deref(),
+            );
+        }
+        Commands::TestSemanticScholar {
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::db_test::cmd_test_semantic_scholar(
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
+        Commands::TestDb { db, query } => {
+            lib::commands::db_test::cmd_test_db(&db, &query);
+        }
+        Commands::CitationDbCrossref { project } => {
+            lib::commands::citations::cmd_citation_db_crossref(&project);
+        }
+        Commands::CitationDbPubmed { project } => {
+            lib::commands::citations::cmd_citation_db_pubmed(&project);
+        }
+        Commands::CitationDbSemanticScholar {
+            project,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::citations::cmd_citation_db_semantic_scholar(
+                &project,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
     }
 }
 

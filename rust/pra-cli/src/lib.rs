@@ -1,9 +1,11 @@
+pub mod citations_db;
 pub mod citations_extract;
 pub mod commands;
 pub mod docx_reader;
 pub mod docx_writer;
 pub mod emit;
 pub mod final_merge;
+pub mod http_client;
 pub mod json_repair;
 pub mod merge;
 pub mod section_normalizer;
