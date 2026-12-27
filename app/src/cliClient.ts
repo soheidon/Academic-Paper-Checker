@@ -78,6 +78,11 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "edit-result-content",
   "translate-sections-ja",
   "translate-novelty-content",
+  // Phase 5E (partial): novelty commands
+  "novelty-deep-research-prompt",
+  "novelty-journal-search-prompt",
+  "novelty-summarize",
+  "novelty-journal-search-translate",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */

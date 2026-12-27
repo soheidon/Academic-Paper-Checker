@@ -577,6 +577,66 @@ fn main() {
                 thinking_enabled,
             );
         }
+        Commands::NoveltyDeepResearchPrompt {
+            project,
+            target_journal,
+            prompt_kind,
+        } => {
+            lib::commands::novelty::cmd_novelty_deep_research_prompt(
+                &project,
+                &target_journal,
+                &prompt_kind,
+            );
+        }
+        Commands::NoveltyJournalSearchPrompt { project } => {
+            lib::commands::novelty::cmd_novelty_journal_search_prompt(&project);
+        }
+        Commands::NoveltySummarize {
+            project,
+            target_journal,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_summarize(
+                &project,
+                &target_journal,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+            );
+        }
+        Commands::NoveltyJournalSearchTranslate {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+            temperature,
+        } => {
+            lib::commands::novelty::cmd_novelty_journal_search_translate(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+                temperature,
+            );
+        }
     }
 }
 

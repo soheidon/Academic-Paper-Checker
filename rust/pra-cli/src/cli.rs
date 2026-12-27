@@ -843,4 +843,82 @@ pub enum Commands {
         #[arg(long = "thinking-enabled", default_value_t = false)]
         thinking_enabled: bool,
     },
+
+    /// Generate Deep Research prompt(s) from novelty_summary.json.
+    NoveltyDeepResearchPrompt {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "target-journal", default_value = "")]
+        target_journal: String,
+
+        #[arg(long = "prompt-kind", default_value = "both")]
+        prompt_kind: String,
+    },
+
+    /// Generate external AI journal search prompt from novelty summary and tier estimation.
+    NoveltyJournalSearchPrompt {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Extract paper summary and multi-angle novelty candidates via LLM.
+    NoveltySummarize {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "target-journal", default_value = "")]
+        target_journal: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Translate the Reason column of the journal candidates table to Japanese.
+    NoveltyJournalSearchTranslate {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
 }
