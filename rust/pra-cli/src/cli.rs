@@ -90,4 +90,97 @@ pub enum Commands {
         #[arg(long, default_value = "all")]
         format: String,
     },
+
+    /// Verify the Rust CLI is functional.
+    Healthcheck,
+
+    /// Check whether an environment variable is set (without revealing its value).
+    CheckEnv {
+        #[arg(long)]
+        name: String,
+    },
+
+    /// Create a new project working folder structure.
+    InitProject {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Validate input .docx and optional .pdf files without copying.
+    ValidateInput {
+        #[arg(long)]
+        docx: String,
+
+        #[arg(long)]
+        pdf: Option<String>,
+    },
+
+    /// Delete all cached results for a specific check so it can be re-run.
+    ClearCheck {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+    },
+
+    /// Delete the Japanese translation for a specific section.
+    DeleteSectionTranslationJa {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "section-id")]
+        section_id: String,
+    },
+
+    /// Delete ALL Japanese section translations.
+    DeleteAllSectionTranslationsJa {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Validate input files and copy them into project/source/.
+    AttachSource {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        docx: String,
+
+        #[arg(long)]
+        pdf: Option<String>,
+    },
+
+    /// Attach supplemental files (figures, tables, etc.) to the project.
+    AttachSupplemental {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "files", required = true)]
+        files: Vec<String>,
+    },
+
+    /// Move a finding from one check's merged.section.json to another.
+    MoveFinding {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "source-check")]
+        source_check: String,
+
+        #[arg(long = "dest-check")]
+        dest_check: String,
+
+        #[arg(long = "finding-id")]
+        finding_id: String,
+    },
+
+    /// Open a log file with the OS default application.
+    CitationOpenLog {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "log-name")]
+        log_name: String,
+    },
 }

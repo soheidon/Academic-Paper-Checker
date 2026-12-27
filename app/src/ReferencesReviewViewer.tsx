@@ -1,6 +1,7 @@
 import { Fragment, useState, useEffect } from "react";
 import ManualSearchSection from "./ManualSearchSection";
 import LlmSearchSupport from "./LlmSearchSupport";
+import { createCliCommand } from "./cliClient";
 
 interface GoogleBooksCandidate {
   google_books_id: string;
@@ -532,9 +533,8 @@ function ReferenceCard({
     setAcceptSearchLoading(true);
     setAcceptSearchError(null);
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
 
-      const acceptCmd = Command.create("pra-cli", [
+      const acceptCmd = createCliCommand([
         "accept-llm-search-result",
         "--project", projectPath,
         "--reference-id", card.reference_id,
@@ -546,7 +546,7 @@ function ReferenceCard({
       }
 
       // Regenerate viewer data
-      const viewerCmd = Command.create("pra-cli", [
+      const viewerCmd = createCliCommand([
         "citation-viewer-data",
         "--project", projectPath,
       ]);
@@ -1167,10 +1167,9 @@ function AcceptAsIsButton({
     setLoading(true);
     setError(null);
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
 
       // Step 1: Accept as-is
-      const acceptCmd = Command.create("pra-cli", [
+      const acceptCmd = createCliCommand([
         "accept-reference-as-is",
         "--project", projectPath,
         "--reference-id", referenceId,
@@ -1183,7 +1182,7 @@ function AcceptAsIsButton({
       }
 
       // Step 2: Regenerate viewer data
-      const viewerCmd = Command.create("pra-cli", [
+      const viewerCmd = createCliCommand([
         "citation-viewer-data",
         "--project", projectPath,
       ]);
@@ -1244,10 +1243,9 @@ function AcceptLlmCandidateButton({
     setLoading(true);
     setError(null);
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
 
       // Step 1: Accept LLM candidate
-      const acceptCmd = Command.create("pra-cli", [
+      const acceptCmd = createCliCommand([
         "accept-llm-reference-candidate",
         "--project", projectPath,
         "--reference-id", referenceId,
@@ -1259,7 +1257,7 @@ function AcceptLlmCandidateButton({
       }
 
       // Step 2: Regenerate viewer data
-      const viewerCmd = Command.create("pra-cli", [
+      const viewerCmd = createCliCommand([
         "citation-viewer-data",
         "--project", projectPath,
       ]);

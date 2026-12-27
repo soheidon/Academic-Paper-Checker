@@ -1,0 +1,80 @@
+/**
+ * Centralized CLI dispatcher for Academic Paper Checker.
+ *
+ * Routes backend subcommands between the Python CLI (`pra-cli`) and the
+ * incrementally migrated Rust CLI (`pra-cli-rs`).
+ *
+ * OS commands (`explorer`, `cmd`) are intentionally NOT routed through this
+ * helper and remain explicit calls where needed.
+ */
+
+import { Command } from "@tauri-apps/plugin-shell";
+
+export type CliBinary = "pra-cli" | "pra-cli-rs";
+
+/**
+ * Subcommands that have been migrated to `pra-cli-rs` and verified against
+ * Python CLI argument/output contracts.
+ */
+export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
+  // Phase 1: deterministic modules
+  "merge-section",
+  "final-merge",
+  "normalize-sections",
+  "convert-md-to-txt",
+  "convert-md-to-docx",
+  "parse-llm-json",
+  // Phase 2: project management & local operations (healthcheck stays on Python until Phase 6)
+  "check-env",
+  "init-project",
+  "validate-input",
+  "attach-source",
+  "attach-supplemental",
+  "clear-check",
+  "delete-section-translation-ja",
+  "delete-all-section-translations-ja",
+  "move-finding",
+  "citation-open-log",
+]);
+
+/** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */
+export const RUST_SIDECAR_NAME = "binaries/pra-cli-rs";
+
+let rustCliEnabled = true;
+
+/** Enable or disable routing migrated subcommands to `pra-cli-rs` at runtime. */
+export function setRustCliEnabled(enabled: boolean): void {
+  rustCliEnabled = enabled;
+}
+
+/** Whether routing migrated subcommands to `pra-cli-rs` is currently enabled. */
+export function isRustCliEnabled(): boolean {
+  return rustCliEnabled;
+}
+
+/** Check whether a subcommand is registered as migrated to Rust. */
+export function isRustCommand(subcommand: string): boolean {
+  return RUST_MIGRATED_COMMANDS.has(subcommand);
+}
+
+/**
+ * Decide which backend binary should handle the given subcommand.
+ */
+export function resolveCliBinary(subcommand: string | undefined): CliBinary {
+  if (rustCliEnabled && subcommand && RUST_MIGRATED_COMMANDS.has(subcommand)) {
+    return "pra-cli-rs";
+  }
+  return "pra-cli";
+}
+
+/**
+ * Create a Tauri shell `Command` for a backend CLI invocation.
+ * Drop-in replacement for `Command.create("pra-cli", args)`.
+ */
+export function createCliCommand(args: string[]): Command<string> {
+  const binary = resolveCliBinary(args[0]);
+  if (binary === "pra-cli-rs") {
+    return Command.sidecar(RUST_SIDECAR_NAME, args);
+  }
+  return Command.create(binary, args);
+}

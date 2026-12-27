@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { slotDisplayName } from "./slotLabels";
+import { createCliCommand } from "./cliClient";
 
 /* ── types ─────────────────────────────────────────────────────────────── */
 
@@ -140,7 +141,6 @@ export default function LlmSearchSupport({
     setDeferring(true);
     setDeferError(null);
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = [
         "defer-reference",
         "--project", projectPath,
@@ -150,7 +150,7 @@ export default function LlmSearchSupport({
       if (deferNote.trim()) {
         args.push("--note", deferNote.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         setDeferError(output.stderr || `Defer failed with code ${output.code}`);
@@ -158,7 +158,7 @@ export default function LlmSearchSupport({
       }
 
       // Regenerate viewer data
-      const viewerCmd = Command.create("pra-cli", [
+      const viewerCmd = createCliCommand([
         "citation-viewer-data",
         "--project", projectPath,
       ]);
@@ -193,7 +193,6 @@ export default function LlmSearchSupport({
     setSearchResult(null);
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
 
       // Build args - resolve API key
       const args = [
@@ -213,7 +212,7 @@ export default function LlmSearchSupport({
         args.push("--api-key-env", slot.apiKeyEnvName);
       }
 
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
 
       if (output.code !== 0) {
@@ -245,7 +244,7 @@ export default function LlmSearchSupport({
       }
 
       // Regenerate viewer data to pick up the result
-      const viewerCmd = Command.create("pra-cli", [
+      const viewerCmd = createCliCommand([
         "citation-viewer-data",
         "--project", projectPath,
       ]);

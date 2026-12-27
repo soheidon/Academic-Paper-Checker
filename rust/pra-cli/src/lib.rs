@@ -1,3 +1,4 @@
+pub mod commands;
 pub mod docx_writer;
 pub mod emit;
 pub mod final_merge;

@@ -37,6 +37,7 @@ import SettingsPanel from "./panels/SettingsPanel";
 import SectionViewerPanel from "./panels/SectionViewerPanel";
 import JournalPanel, { JournalProfile } from "./panels/JournalPanel";
 import NoveltyCheckPanel from "./panels/NoveltyCheckPanel";
+import { createCliCommand } from "./cliClient";
 
 interface LlmSlot {
   name: string;
@@ -252,8 +253,7 @@ function App() {
     if (setupCompleted) { setSetupPhase("ready"); return; }
     const checkOnStart = async () => {
       try {
-        const { Command } = await import("@tauri-apps/plugin-shell");
-        const cmd = Command.create("pra-cli", ["healthcheck"]);
+        const cmd = createCliCommand(["healthcheck"]);
         const output = await cmd.execute();
         setHealthcheckStatus("running");
         const lines = output.stdout.trim().split("\n");
@@ -638,8 +638,7 @@ function App() {
     addLog({ event: "info", message: "Running healthcheck..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", ["healthcheck"]);
+      const cmd = createCliCommand(["healthcheck"]);
       const output = await cmd.execute();
 
       const lines = output.stdout.trim().split("\n");
@@ -699,7 +698,7 @@ function App() {
       setSetupLog((prev) => prev + "\n\nインストールが完了しました。ヘルスチェックを実行中...");
       setHealthcheckStatus("running");
 
-      const hcCmd = Command.create("pra-cli", ["healthcheck"]);
+      const hcCmd = createCliCommand(["healthcheck"]);
       const hcOutput = await hcCmd.execute();
 
       const lines = hcOutput.stdout.trim().split("\n");
@@ -1109,13 +1108,12 @@ function App() {
     addLog({ event: "info", message: `Attaching ${paths.length} supplemental file(s)...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = [
         "attach-supplemental",
         "--project", projectPath,
         "--files", ...paths,
       ];
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -1166,8 +1164,7 @@ function App() {
     addLog({ event: "info", message: `Creating project: ${projectPath}` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "init-project",
         "--project",
         projectPath,
@@ -1204,12 +1201,11 @@ function App() {
     addLog({ event: "info", message: "Validating input files..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = ["validate-input", "--docx", docxPath];
       if (pdfPath.trim()) {
         args.push("--pdf", pdfPath);
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) {
@@ -1256,7 +1252,6 @@ function App() {
     addLog({ event: "info", message: "Attaching source files..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = [
         "attach-source",
         "--project", projectPath,
@@ -1265,7 +1260,7 @@ function App() {
       if (pdfPath.trim()) {
         args.push("--pdf", pdfPath);
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) {
@@ -1316,8 +1311,7 @@ function App() {
         setPreprocessAllStep(step.label);
         addLog({ event: "info", message: `Running ${step.key}...` });
 
-        const { Command } = await import("@tauri-apps/plugin-shell");
-        const cmd = Command.create("pra-cli", [
+        const cmd = createCliCommand([
           step.key,
           "--project",
           projectPath,
@@ -1366,8 +1360,7 @@ function App() {
     addLog({ event: "info", message: "Preprocessing docx..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "preprocess-docx",
         "--project",
         projectPath,
@@ -1400,8 +1393,7 @@ function App() {
     addLog({ event: "info", message: "Running paragraph/sentence numbering..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "preprocess-numbering",
         "--project",
         projectPath,
@@ -1430,8 +1422,7 @@ function App() {
     addLog({ event: "info", message: "Splitting manuscript into sections..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "preprocess-sections",
         "--project",
         projectPath,
@@ -1460,8 +1451,7 @@ function App() {
     addLog({ event: "info", message: "Extracting citations..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "extract-citations",
         "--project",
         projectPath,
@@ -1490,8 +1480,7 @@ function App() {
     addLog({ event: "info", message: "Checking Crossref database..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "citation-db-crossref",
         "--project",
         projectPath,
@@ -1519,8 +1508,7 @@ function App() {
     addLog({ event: "info", message: "Checking PubMed database..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "citation-db-pubmed",
         "--project", projectPath,
       ]);
@@ -1560,8 +1548,7 @@ function App() {
       setCrossrefDone(false);
       setCrossrefRunning(true);
       try {
-        const { Command } = await import("@tauri-apps/plugin-shell");
-        const crCmd = Command.create("pra-cli", [
+        const crCmd = createCliCommand([
           "citation-db-crossref", "--project", projectPath,
         ]);
         const crOut = await crCmd.execute();
@@ -1579,8 +1566,7 @@ function App() {
       setPubmedDone(false);
       setPubmedRunning(true);
       try {
-        const { Command } = await import("@tauri-apps/plugin-shell");
-        const pmCmd = Command.create("pra-cli", [
+        const pmCmd = createCliCommand([
           "citation-db-pubmed", "--project", projectPath,
         ]);
         const pmOut = await pmCmd.execute();
@@ -1602,7 +1588,6 @@ function App() {
         setGoogleBooksDone(false);
         setGoogleBooksGenerating(true);
         try {
-          const { Command } = await import("@tauri-apps/plugin-shell");
           const gbArgs: string[] = [
             "citation-db-google-books", "--project", projectPath,
           ];
@@ -1611,7 +1596,7 @@ function App() {
           } else if (googleBooksApiKeyMode === "env_var" && googleBooksApiKeyEnvName.trim()) {
             gbArgs.push("--api-key-env", googleBooksApiKeyEnvName.trim());
           }
-          const gbCmd = Command.create("pra-cli", gbArgs);
+          const gbCmd = createCliCommand(gbArgs);
           const gbOut = await gbCmd.execute();
           parseOutput(gbOut.stdout);
           if (gbOut.stderr) addLog({ event: "stderr", message: gbOut.stderr });
@@ -1645,7 +1630,6 @@ function App() {
         setSemanticScholarDone(false);
         setSemanticScholarRunning(true);
         try {
-          const { Command } = await import("@tauri-apps/plugin-shell");
           const ssArgs: string[] = [
             "citation-db-semantic-scholar", "--project", projectPath,
           ];
@@ -1654,7 +1638,7 @@ function App() {
           } else if (semanticScholarApiKeyMode === "env_var" && semanticScholarApiKeyEnvName.trim()) {
             ssArgs.push("--api-key-env", semanticScholarApiKeyEnvName.trim());
           }
-          const ssCmd = Command.create("pra-cli", ssArgs);
+          const ssCmd = createCliCommand(ssArgs);
           const ssOut = await ssCmd.execute();
           parseOutput(ssOut.stdout);
           if (ssOut.stderr) addLog({ event: "stderr", message: ssOut.stderr });
@@ -1675,8 +1659,7 @@ function App() {
         setCniiDone(false);
         setCniiRunning(true);
         try {
-          const { Command } = await import("@tauri-apps/plugin-shell");
-          const cnCmd = Command.create("pra-cli", [
+          const cnCmd = createCliCommand([
             "citation-db-cinii", "--project", projectPath, "--appid", cniiAppid,
           ]);
           const cnOut = await cnCmd.execute();
@@ -1697,8 +1680,7 @@ function App() {
       setViewerDataGenerating(true);
       let viewerOk = false;
       try {
-        const { Command } = await import("@tauri-apps/plugin-shell");
-        const vCmd = Command.create("pra-cli", [
+        const vCmd = createCliCommand([
           "citation-viewer-data", "--project", projectPath,
         ]);
         const vOut = await vCmd.execute();
@@ -1751,8 +1733,7 @@ function App() {
     addLog({ event: "info", message: "Searching CiNii Research for Japanese papers..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "citation-db-cinii",
         "--project",
         projectPath,
@@ -1795,7 +1776,6 @@ function App() {
     addLog({ event: "info", message: "Searching Semantic Scholar..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const ssArgs: string[] = [
         "citation-db-semantic-scholar",
         "--project", projectPath,
@@ -1805,7 +1785,7 @@ function App() {
       } else if (semanticScholarApiKeyMode === "env_var" && semanticScholarApiKeyEnvName.trim()) {
         ssArgs.push("--api-key-env", semanticScholarApiKeyEnvName.trim());
       }
-      const cmd = Command.create("pra-cli", ssArgs);
+      const cmd = createCliCommand(ssArgs);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -1834,8 +1814,7 @@ function App() {
     addLog({ event: "info", message: "Generating citation viewer data..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "citation-viewer-data",
         "--project",
         projectPath,
@@ -1875,13 +1854,12 @@ function App() {
     addLog({ event: "info", message: `Running LLM reference repair on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "repair-references-llm",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.flashModel, "flash");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -1911,7 +1889,6 @@ function App() {
     addLog({ event: "info", message: "Searching Google Books for book-like references..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args: string[] = [
         "citation-db-google-books",
         "--project", projectPath,
@@ -1921,7 +1898,7 @@ function App() {
       } else if (googleBooksApiKeyMode === "env_var" && googleBooksApiKeyEnvName.trim()) {
         args.push("--api-key-env", googleBooksApiKeyEnvName.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -1963,8 +1940,7 @@ function App() {
     addLog({ event: "info", message: "未照合文献をCSV出力中..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "citation-db-unmatched-export",
         "--project", projectPath,
         "--format", "csv",
@@ -2015,13 +1991,12 @@ function App() {
     addLog({ event: "info", message: `Running LLM reference search on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "search-references-llm",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -2042,8 +2017,7 @@ function App() {
   const openSearchLog = async () => {
     if (!projectPath.trim()) return;
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "citation-open-log",
         "--project", projectPath,
         "--log-name", "llm_search",
@@ -2073,13 +2047,12 @@ function App() {
     addLog({ event: "info", message: `Running LLM reference flags generation on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "generate-llm-reference-flags",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -2186,7 +2159,6 @@ function App() {
       setNoveltyTranslationError("翻訳に使用できるLLMスロットが設定されていません。Base URLとモデルを設定してください。");
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     // Use flash model for translation if available, otherwise model
@@ -2213,7 +2185,7 @@ function App() {
     setNoveltyTranslationLoading(true);
     setNoveltyTranslationError(null);
     try {
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         // Parse stdout for error event (CLI emits errors as JSON to stdout)
@@ -2366,7 +2338,6 @@ function App() {
     addLog({ event: "info", message: `Running journal profile generation on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "generate-journal-profile",
         "--project", projectPath,
@@ -2379,7 +2350,7 @@ function App() {
       if (journalProfile.article_type) {
         args.push("--article-type", journalProfile.article_type);
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -2836,12 +2807,11 @@ function App() {
     });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "test-llm",
         "--slot", slotName,
       ], modelName, modelVariant);
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -2958,8 +2928,7 @@ function App() {
     setLlmEnvCheckResults((prev) => ({ ...prev, [slotName]: "" }));
     addLog({ event: "info", message: `環境変数 ${envName} を確認中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", ["check-env", "--name", envName]);
+      const cmd = createCliCommand(["check-env", "--name", envName]);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -2990,8 +2959,7 @@ function App() {
     addLog({ event: "info", message: `環境変数 ${envName} を確認中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "check-env",
         "--name", envName,
       ]);
@@ -3027,14 +2995,13 @@ function App() {
     addLog({ event: "info", message: "Google Books API 接続をテスト中..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args: string[] = ["test-google-books"];
       if (googleBooksApiKeyMode === "direct" && googleBooksApiKey.trim()) {
         args.push("--api-key", googleBooksApiKey.trim());
       } else if (googleBooksApiKeyMode === "env_var" && googleBooksApiKeyEnvName.trim()) {
         args.push("--api-key-env", googleBooksApiKeyEnvName.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3070,8 +3037,7 @@ function App() {
     setSsEnvCheckResult("");
     addLog({ event: "info", message: `環境変数 ${envName} を確認中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", ["check-env", "--name", envName]);
+      const cmd = createCliCommand(["check-env", "--name", envName]);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3098,14 +3064,13 @@ function App() {
     setSsConnectionTestResult("testing");
     addLog({ event: "info", message: "Semantic Scholar API 接続をテスト中..." });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args: string[] = ["test-semantic-scholar"];
       if (semanticScholarApiKeyMode === "direct" && semanticScholarApiKey.trim()) {
         args.push("--api-key", semanticScholarApiKey.trim());
       } else if (semanticScholarApiKeyMode === "env_var" && semanticScholarApiKeyEnvName.trim()) {
         args.push("--api-key-env", semanticScholarApiKeyEnvName.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3136,8 +3101,7 @@ function App() {
     setPubmedEnvCheckResult("");
     addLog({ event: "info", message: `環境変数 ${envName} を確認中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", ["check-env", "--name", envName]);
+      const cmd = createCliCommand(["check-env", "--name", envName]);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3164,14 +3128,13 @@ function App() {
     setPubmedConnectionTestResult("testing");
     addLog({ event: "info", message: "PubMed API 接続をテスト中..." });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args: string[] = ["test-pubmed"];
       if (pubmedApiKeyMode === "direct" && pubmedApiKey.trim()) {
         args.push("--api-key", pubmedApiKey.trim());
       } else if (pubmedApiKeyMode === "env_var" && pubmedApiKeyEnvName.trim()) {
         args.push("--api-key-env", pubmedApiKeyEnvName.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3220,13 +3183,12 @@ function App() {
     addLog({ event: "info", message: `Running novelty summarize on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-summarize",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3267,9 +3229,8 @@ function App() {
     addLog({ event: "info", message: "Generating Deep Research prompts (broad + critical)..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = ["novelty-deep-research-prompt", "--project", projectPath, "--prompt-kind", "both"];
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3343,13 +3304,12 @@ function App() {
     addLog({ event: "info", message: `Running novelty assess on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-assess",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3392,13 +3352,12 @@ function App() {
     addLog({ event: "info", message: `Running novelty journal fit review on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-review-journal-fit",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3441,13 +3400,12 @@ function App() {
     addLog({ event: "info", message: `Running universal novelty review on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-review-universal",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3490,13 +3448,12 @@ function App() {
     addLog({ event: "info", message: `Running journal tier estimation on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-review-journal-tier",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3543,13 +3500,12 @@ function App() {
     addLog({ event: "info", message: "新規性達成度を評価中..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-achievement",
         "--project", projectPath,
         "--slot", slot.name,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3631,13 +3587,12 @@ function App() {
     addLog({ event: "info", message: "[Find Journals] Internal LLM searching for suitable journals..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-find-journals",
         "--project", projectPath,
         "--slot", slot.name,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3686,9 +3641,8 @@ function App() {
     addLog({ event: "info", message: "[Journal Search] Generating prompt for external AI..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = ["novelty-journal-search-prompt", "--project", projectPath];
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3750,13 +3704,12 @@ function App() {
         await invoke("write_text_file", { path: `${base}/novelty_journal_search_result_b.txt`, content: journalSearchExternalResultB });
       }
 
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-journal-search-parse",
         "--project", projectPath,
         "--slot", slot.name,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3814,7 +3767,6 @@ function App() {
     addLog({ event: "info", message: "[Journal Translate] Translating Reason column to Japanese..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       // Use flash model for translation
       const model = (slot.flashModel || slot.model || "").trim();
       const args = buildLlmArgs(slot, [
@@ -3822,7 +3774,7 @@ function App() {
         "--project", projectPath,
         "--slot", slot.name,
       ], model, "flash");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -3867,7 +3819,6 @@ function App() {
       setStatusMessage({ text: "翻訳に使用できるLLMスロットが設定されていません。Base URLとモデルを設定してください。", type: "error" });
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -3892,7 +3843,7 @@ function App() {
 
     setNoveltyReviewTranslationLoading(true);
     try {
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         const stderr = output.stderr?.toString() || "";
@@ -3997,13 +3948,12 @@ function App() {
     addLog({ event: "info", message: `Running novelty merge on ${slotDisplayName(slotName)}...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "novelty-merge-research",
         "--project", projectPath,
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -4062,14 +4012,13 @@ function App() {
     addLog({ event: "info", message: `${slotDisplayName(slotName)} で構成チェックを実行中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "run-check",
         "--project", projectPath,
         "--check", "structure",
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const cmdKey = `structure:${slotName}`;
       runningCommands.current[cmdKey] = cmd;
       let output;
@@ -4120,14 +4069,13 @@ function App() {
     addLog({ event: "info", message: `${slotDisplayName(slotName)} で表現チェックを実行中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "run-check",
         "--project", projectPath,
         "--check", "expression",
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const cmdKey = `expression:${slotName}`;
       runningCommands.current[cmdKey] = cmd;
       let output;
@@ -4178,14 +4126,13 @@ function App() {
     addLog({ event: "info", message: `${slotDisplayName(slotName)} で方法・統計チェックを実行中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "run-check",
         "--project", projectPath,
         "--check", "methods_stats",
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const cmdKey = `methods_stats:${slotName}`;
       runningCommands.current[cmdKey] = cmd;
       let output;
@@ -4236,14 +4183,13 @@ function App() {
     addLog({ event: "info", message: `${slotDisplayName(slotName)} で論理・主張チェックを実行中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "run-check",
         "--project", projectPath,
         "--check", "logic_argument",
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const cmdKey = `logic_argument:${slotName}`;
       runningCommands.current[cmdKey] = cmd;
       let output;
@@ -4294,14 +4240,13 @@ function App() {
     addLog({ event: "info", message: `${slotDisplayName(slotName)} で図表チェックを実行中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "run-check",
         "--project", projectPath,
         "--check", "figure_table",
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const cmdKey = `figure_table:${slotName}`;
       runningCommands.current[cmdKey] = cmd;
       let output;
@@ -4350,14 +4295,13 @@ function App() {
     addLog({ event: "info", message: `${slotDisplayName(slotName)} で倫理・利益相反チェックを実行中...` });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "run-check",
         "--project", projectPath,
         "--check", "ethics",
         "--slot", slotName,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const cmdKey = `ethics:${slotName}`;
       runningCommands.current[cmdKey] = cmd;
       let output;
@@ -4402,9 +4346,8 @@ function App() {
     if (!projectPath.trim()) return;
     addLog({ event: "info", message: `${checkLabel(checkName)}: キャッシュをクリア中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = ["clear-check", "--project", projectPath, "--check", checkName];
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -4457,14 +4400,13 @@ function App() {
     }
     addLog({ event: "info", message: `${checkLabel(checkName)}統合結果を翻訳中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "translate-check-result",
         "--project", projectPath,
         "--check", checkName,
         "--slot", "merged",
       ], slot.proModel || slot.model, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -4677,8 +4619,7 @@ function App() {
     addLog({ event: "info", message: "Merging structure check results..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "merge-section",
         "--project", projectPath,
         "--check", "structure",
@@ -4721,8 +4662,7 @@ function App() {
     addLog({ event: "info", message: "Merging expression check results..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "merge-section",
         "--project", projectPath,
         "--check", "expression",
@@ -4765,8 +4705,7 @@ function App() {
     addLog({ event: "info", message: "Merging methods/stats check results..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "merge-section",
         "--project", projectPath,
         "--check", "methods_stats",
@@ -4809,8 +4748,7 @@ function App() {
     addLog({ event: "info", message: "Merging logic/argument check results..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "merge-section",
         "--project", projectPath,
         "--check", "logic_argument",
@@ -4853,8 +4791,7 @@ function App() {
     addLog({ event: "info", message: "Merging figure/table check results..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "merge-section",
         "--project", projectPath,
         "--check", "figure_table",
@@ -4897,8 +4834,7 @@ function App() {
     addLog({ event: "info", message: "Merging ethics check results..." });
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "merge-section",
         "--project", projectPath,
         "--check", "ethics",
@@ -4938,8 +4874,7 @@ function App() {
       // comment_card_checked.json is kept up-to-date by the persistence effect.
       // final-merge reads it directly — no need to write a separate checked_ids.json.
 
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "final-merge",
         "--project", projectPath,
         "--lang", lang,
@@ -4993,14 +4928,13 @@ function App() {
 
     const cmdKey = "overall-assessment-candidates";
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "overall-assessment-candidates",
         "--project", projectPath,
         "--slot", slot.name,
         "--volume", volume,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       runningCommands.current[cmdKey] = cmd;
       let output;
       try {
@@ -5052,7 +4986,6 @@ function App() {
 
     const cmdKey = "overall-assessment-candidates";
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const focusArgs = focus.length > 0 && !(focus.length === 1 && focus[0] === "general")
         ? focus.flatMap(f => ["--focus", f])
         : [];
@@ -5065,7 +4998,7 @@ function App() {
         ...focusArgs,
         "--tone", tone,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       runningCommands.current[cmdKey] = cmd;
       let output;
       try {
@@ -5135,14 +5068,13 @@ function App() {
 
     const cmdKey = "overall-assessment-compose";
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "overall-assessment-compose",
         "--project", projectPath,
         "--slot", slot.name,
         "--selected-ids", assessmentSelectedIds.join(","),
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       runningCommands.current[cmdKey] = cmd;
       let output;
       try {
@@ -5417,9 +5349,8 @@ function App() {
     setStatusMessage(null);
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const fullArgs = buildLlmArgs(slot, cliArgs, modelToUse, "pro");
-      const cmd = Command.create("pra-cli", fullArgs);
+      const cmd = createCliCommand(fullArgs);
 
       // Collect stdout/stderr
       let stdout = "";
@@ -5518,14 +5449,13 @@ function App() {
     setReevaluationRunning(prev => ({ ...prev, [checkName]: true }));
     addLog({ event: "info", message: `${checkLabel(checkName)}: 再評価を開始（チェックAI 1で裁決）...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "re-evaluate",
         "--project", projectPath,
         "--check", checkName,
         "--slot", slot.name,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -5548,14 +5478,13 @@ function App() {
     if (!slot || !projectPath.trim()) return;
     addLog({ event: "info", message: `${checkLabel(checkName)}: 外部評価の日本語訳を生成中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "translate-external-check",
         "--project", projectPath,
         "--check", checkName,
         "--slot", slot.name,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -5576,14 +5505,13 @@ function App() {
     if (!slot || !projectPath.trim()) return;
     addLog({ event: "info", message: `${checkLabel(checkName)}: カード日本語訳を生成中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "translate-card-ja",
         "--project", projectPath,
         "--check", checkName,
         "--slot", slot.name,
       ], slot.proModel, "pro");
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -5614,7 +5542,6 @@ function App() {
     }));
     addLog({ event: "info", message: `${checkLabel(checkName)}: 解決策提示を生成中 (${findingId})...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = buildLlmArgs(slot, [
         "suggest-solution",
         "--project", projectPath,
@@ -5630,7 +5557,7 @@ function App() {
       if (systemPrompt && systemPrompt.trim()) {
         args.push("--system-prompt", systemPrompt.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       parseOutput(output.stdout);
       if (output.stderr) addLog({ event: "stderr", message: output.stderr });
@@ -5661,8 +5588,7 @@ function App() {
     if (!projectPath.trim()) return;
     addLog({ event: "info", message: `${checkLabel(sourceCheck)} → ${checkLabel(destCheck)}: コメントを移動中 (${findingId})...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "move-finding",
         "--project", projectPath,
         "--source-check", sourceCheck,
@@ -5688,13 +5614,12 @@ function App() {
     if (!projectPath.trim()) return;
     addLog({ event: "info", message: `セクション「${sectionName}」の翻訳を削除中...` });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = [
         "delete-section-translation-ja",
         "--project", projectPath,
         "--section-id", sectionName,
       ];
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code === 0) {
         setTranslationReloadKey((k) => k + 1);
@@ -5721,12 +5646,11 @@ function App() {
     if (!projectPath.trim()) return;
     addLog({ event: "info", message: "全セクションの翻訳を削除中..." });
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args = [
         "delete-all-section-translations-ja",
         "--project", projectPath,
       ];
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code === 0) {
         setTranslationReloadKey((k) => k + 1);
@@ -5789,7 +5713,6 @@ function App() {
       setStatusMessage({ text: "翻訳に使用できるLLMスロットが設定されていません。", type: "error" });
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -5814,7 +5737,7 @@ function App() {
 
     setResultFileTranslateLoading(true);
     try {
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         // Parse stdout for error event (CLI emits errors as JSON to stdout)
@@ -5866,7 +5789,6 @@ function App() {
       setStatusMessage({ text: "編集に使用できるLLMスロットが設定されていません。統括AIを設定してください。", type: "error" });
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -5891,7 +5813,7 @@ function App() {
 
     setEditReflectRunning(true);
     try {
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         const stderr = output.stderr?.toString() || "";
@@ -6092,7 +6014,6 @@ function App() {
       setStatusMessage({ text: "採否決定に使用できるLLMスロットが設定されていません。統括AIを設定してください。", type: "error" });
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -6117,7 +6038,7 @@ function App() {
 
     setVerdictGenerating(true);
     try {
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         const stderr = output.stderr?.toString() || "";
@@ -6155,7 +6076,6 @@ function App() {
       setStatusMessage({ text: "Reasoning等の生成に使用できるLLMスロットが設定されていません。統括AIを設定してください。", type: "error" });
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -6190,7 +6110,7 @@ function App() {
       } catch { /* file may not exist yet */ }
       addLog({ event: "info", message: `[generate-verdict-detail] BEFORE file (${beforeContent.length} chars): ${beforeContent.substring(0, 300)}` });
 
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       addLog({ event: "info", message: `[generate-verdict-detail] exit code: ${output.code}` });
       addLog({ event: "info", message: `[generate-verdict-detail] stdout (${(output.stdout?.toString() || "").length} chars): ${(output.stdout?.toString() || "").substring(0, 500)}` });
@@ -6259,7 +6179,6 @@ function App() {
       setStatusMessage({ text: "編集に使用できるLLMスロットが設定されていません。統括AIを設定してください。", type: "error" });
       return;
     }
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -6284,7 +6203,7 @@ function App() {
 
     setVerdictEditRunning(true);
     try {
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.code !== 0) {
         const stderr = output.stderr?.toString() || "";
@@ -6324,7 +6243,6 @@ function App() {
       (s.flashModel || s.model || "").trim(),
     );
     if (!slot) return;
-    const { Command } = await import("@tauri-apps/plugin-shell");
     const provider = slot.provider;
     const baseUrl = slot.baseUrl;
     const model = (slot.flashModel || slot.model || "").trim();
@@ -6347,7 +6265,7 @@ function App() {
     if (apiKey) args.push("--api-key", apiKey);
     if (apiKeyEnv) args.push("--api-key-env", apiKeyEnv);
 
-    const cmd = Command.create("pra-cli", args);
+    const cmd = createCliCommand(args);
     const output = await cmd.execute();
     if (output.code !== 0) {
       const stderr = output.stderr?.toString() || "";

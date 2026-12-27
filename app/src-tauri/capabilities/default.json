@@ -16,6 +16,11 @@
           "args": true
         },
         {
+          "name": "binaries/pra-cli-rs",
+          "sidecar": true,
+          "args": true
+        },
+        {
           "name": "explorer",
           "cmd": "explorer",
           "args": true
@@ -33,6 +38,11 @@
         {
           "name": "pra-cli",
           "cmd": "pra-cli",
+          "args": true
+        },
+        {
+          "name": "binaries/pra-cli-rs",
+          "sidecar": true,
           "args": true
         }
       ]

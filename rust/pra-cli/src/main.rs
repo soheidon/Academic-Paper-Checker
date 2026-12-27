@@ -46,6 +46,52 @@ fn main() {
         } => {
             cmd_final_merge(&project, &lang, &format);
         }
+        Commands::Healthcheck => {
+            lib::commands::project::cmd_healthcheck();
+        }
+        Commands::CheckEnv { name } => {
+            lib::commands::project::cmd_check_env(&name);
+        }
+        Commands::InitProject { project } => {
+            lib::commands::project::cmd_init_project(&project);
+        }
+        Commands::ValidateInput { docx, pdf } => {
+            lib::commands::project::cmd_validate_input(&docx, pdf.as_deref());
+        }
+        Commands::ClearCheck { project, check } => {
+            lib::commands::project::cmd_clear_check(&project, &check);
+        }
+        Commands::DeleteSectionTranslationJa {
+            project,
+            section_id,
+        } => {
+            lib::commands::project::cmd_delete_section_translation_ja(&project, &section_id);
+        }
+        Commands::DeleteAllSectionTranslationsJa { project } => {
+            lib::commands::project::cmd_delete_all_section_translations_ja(&project);
+        }
+        Commands::AttachSource { project, docx, pdf } => {
+            lib::commands::project::cmd_attach_source(&project, &docx, pdf.as_deref());
+        }
+        Commands::AttachSupplemental { project, files } => {
+            lib::commands::project::cmd_attach_supplemental(&project, &files);
+        }
+        Commands::MoveFinding {
+            project,
+            source_check,
+            dest_check,
+            finding_id,
+        } => {
+            lib::commands::project::cmd_move_finding(
+                &project,
+                &source_check,
+                &dest_check,
+                &finding_id,
+            );
+        }
+        Commands::CitationOpenLog { project, log_name } => {
+            lib::commands::project::cmd_citation_open_log(&project, &log_name);
+        }
     }
 }
 

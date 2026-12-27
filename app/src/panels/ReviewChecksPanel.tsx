@@ -3,6 +3,7 @@ import { slotDisplayName } from "../slotLabels";
 import { renderMarkdown, getRelativeParagraphInfo } from "../utils";
 import type { SectionInfo } from "../utils";
 import type { JournalProfile } from "./JournalPanel";
+import { createCliCommand } from "../cliClient";
 
 interface LlmSlot {
   name: string;
@@ -375,12 +376,10 @@ const ReviewChecksPanel = forwardRef<ReviewChecksPanelHandle, ReviewChecksPanelP
     setLogExpanded(true);  // auto-expand on new run
 
     try {
-      log("Step1: @tauri-apps/plugin-shell インポート中...");
-      const shellMod = await import("@tauri-apps/plugin-shell");
       log("Step1: インポート成功");
 
       log("Step2: Command.create pra-cli get-line-numbers");
-      const cmd = shellMod.Command.create("pra-cli", ["get-line-numbers", "--project", projectPath]);
+      const cmd = createCliCommand(["get-line-numbers", "--project", projectPath]);
       log("Step2: コマンド作成完了");
 
       cmd.on("close", (data: unknown) => {
@@ -1091,7 +1090,6 @@ Notes:
     setTranslationLoading(true);
     setTranslationError(null);
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
       const args: string[] = [
         "translate-check-result",
         "--project", projectPath,
@@ -1106,7 +1104,7 @@ Notes:
       } else if (slot.apiKeyMode === "env_var" && slot.apiKeyEnvName?.trim()) {
         args.push("--api-key-env", slot.apiKeyEnvName.trim());
       }
-      const cmd = Command.create("pra-cli", args);
+      const cmd = createCliCommand(args);
       const output = await cmd.execute();
       if (output.stderr) {
         // parseOutput not available, just log

@@ -38,7 +38,7 @@ pub struct Location {
     pub section: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct SourceInfo {
     pub source: String,
@@ -47,7 +47,7 @@ pub struct SourceInfo {
     pub finding_count: usize,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct MergedComment {
     pub comment_id: String,
@@ -63,7 +63,7 @@ pub struct MergedComment {
     pub source_findings: Vec<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct Conflict {
     pub conflict_id: String,
@@ -71,7 +71,7 @@ pub struct Conflict {
     pub resolution: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct MergedOutput {
     pub check_name: String,

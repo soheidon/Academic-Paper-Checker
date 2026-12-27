@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createCliCommand } from "./cliClient";
 
 /* ── types ─────────────────────────────────────────────────────────────── */
 
@@ -173,8 +174,7 @@ export default function ManualSearchSection({
     setAcceptError(null);
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
-      const cmd = Command.create("pra-cli", [
+      const cmd = createCliCommand([
         "search-reference-candidates",
         "--project", projectPath,
         "--reference-id", referenceId,
@@ -222,10 +222,9 @@ export default function ManualSearchSection({
     setAcceptError(null);
 
     try {
-      const { Command } = await import("@tauri-apps/plugin-shell");
 
       // Step 1: Accept the candidate
-      const acceptCmd = Command.create("pra-cli", [
+      const acceptCmd = createCliCommand([
         "accept-reference-candidate",
         "--project", projectPath,
         "--reference-id", referenceId,
@@ -238,7 +237,7 @@ export default function ManualSearchSection({
       }
 
       // Step 2: Regenerate viewer data
-      const viewerCmd = Command.create("pra-cli", [
+      const viewerCmd = createCliCommand([
         "citation-viewer-data",
         "--project", projectPath,
       ]);
