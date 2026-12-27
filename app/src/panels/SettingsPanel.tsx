@@ -198,13 +198,13 @@ function ModelLookupModal({
 
   const overlayStyle: React.CSSProperties = {
     position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-    background: "rgba(0,0,0,0.35)", zIndex: 1000,
+    background: "var(--surface-overlay)", zIndex: 1000,
     display: "flex", alignItems: "center", justifyContent: "center",
   };
   const modalStyle: React.CSSProperties = {
-    background: "#fff", borderRadius: 8, padding: 20,
+    background: "var(--background)", borderRadius: 8, padding: 20,
     width: 660, maxHeight: "85vh", overflowY: "auto",
-    boxShadow: "0 4px 24px rgba(0,0,0,0.2)",
+    boxShadow: "0 4px 24px var(--shadow-color)",
   };
 
   return (
@@ -214,7 +214,7 @@ function ModelLookupModal({
           <h3 style={{ margin: 0, fontSize: 15 }}>プロバイダ・モデル名検索支援</h3>
           <button onClick={onClose} style={{ fontSize: 11 }}>閉じる</button>
         </div>
-        <p style={{ fontSize: 11, color: "#888", margin: "0 0 10px 0" }}>
+        <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 10px 0" }}>
           適用先スロット: <strong>{SLOT_LABELS[slotName] || slotName}</strong>
         </p>
 
@@ -243,7 +243,7 @@ function ModelLookupModal({
               <button onClick={copyPrompt} style={{ fontSize: 11, padding: "2px 8px" }}>コピー</button>
             </div>
             <pre style={{
-              background: "#f5f5f5", border: "1px solid #ddd", borderRadius: 4,
+              background: "var(--surface-subtle)", border: "1px solid var(--border)", borderRadius: 4,
               padding: 8, fontSize: 11, maxHeight: 160, overflowY: "auto",
               whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0,
             }}>
@@ -267,7 +267,7 @@ function ModelLookupModal({
             </button>
             <button onClick={clearAll} style={{ fontSize: 11 }}>クリア</button>
             {error && (
-              <span style={{ fontSize: 11, color: "#c42b1c", whiteSpace: "pre-wrap", flex: 1 }}>
+              <span style={{ fontSize: 11, color: "var(--destructive)", whiteSpace: "pre-wrap", flex: 1 }}>
                 {error}
               </span>
             )}
@@ -277,7 +277,7 @@ function ModelLookupModal({
         {/* Preview — stays visible after first parse until close */}
         {preview && (
           <div style={{ marginBottom: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: "#107c10", marginBottom: 4 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--success)", marginBottom: 4 }}>
               プレビュー
             </div>
             <table style={{ width: "100%", fontSize: 11, borderCollapse: "collapse" }}>
@@ -291,7 +291,7 @@ function ModelLookupModal({
                   ["備考", "notes"],
                 ] as [string, string][]).map(([label, key]) => (
                   <tr key={key}>
-                    <td style={{ padding: "2px 8px 2px 0", fontWeight: 600, color: "#555", whiteSpace: "nowrap" }}>{label}</td>
+                    <td style={{ padding: "2px 8px 2px 0", fontWeight: 600, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>{label}</td>
                     <td style={{ padding: "2px 0" }}>{preview[key] || "(空欄)"}</td>
                   </tr>
                 ))}
@@ -356,18 +356,18 @@ function WindowsHelloStorageSection({
         <button
           onClick={async () => { setDeleting(true); await onDelete(slotName); setDeleting(false); }}
           disabled={deleting || status !== "saved"}
-          style={{ fontSize: 11, color: "#c42b1c", whiteSpace: "nowrap" }}
+          style={{ fontSize: 11, color: "var(--destructive)", whiteSpace: "nowrap" }}
         >
           {deleting ? "削除中..." : "保存済みAPIキーを削除"}
         </button>
       </div>
       <p style={{
         fontSize: 12, fontWeight: 600, margin: "4px 0 0 0",
-        color: decrypted ? "#1a73e8" : status === "saved" ? "#107c10" : "#888",
+        color: decrypted ? "var(--primary)" : status === "saved" ? "var(--success)" : "var(--subtle-foreground)",
       }}>
         {statusText}
       </p>
-      <p style={{ fontSize: 10, color: "#888", margin: "2px 0 0 0" }}>
+      <p style={{ fontSize: 10, color: "var(--subtle-foreground)", margin: "2px 0 0 0" }}>
         保存時・復号時にWindows Hello / PIN / パスキー確認が要求されます。
       </p>
     </div>
@@ -426,7 +426,7 @@ function SlotCard({
   const showKimiWarning = isKimiMoonshot && !isSameModel;
 
   const inputS: React.CSSProperties = {
-    fontSize: 12, padding: "3px 6px", border: "1px solid #ccc", borderRadius: 3,
+    fontSize: 12, padding: "3px 6px", border: "1px solid var(--border-strong)", borderRadius: 3,
   };
 
   const testBtnS: React.CSSProperties = {
@@ -448,11 +448,11 @@ function SlotCard({
   return (
     <div
       style={{
-        border: "1px solid #e0e0e0",
+        border: "1px solid var(--border)",
         borderRadius: 6,
         padding: "10px 14px",
         marginBottom: 10,
-        background: "#fff",
+        background: "var(--background)",
         opacity: slotDisabled ? 0.5 : 1,
       }}
     >
@@ -468,7 +468,7 @@ function SlotCard({
             {SLOT_LABELS[slot.name] || slot.name}
           </span>
         </label>
-        <span style={{ fontSize: 11, color: "#888", flex: 1 }}>
+        <span style={{ fontSize: 11, color: "var(--subtle-foreground)", flex: 1 }}>
           {SLOT_DESCRIPTIONS[slot.name]}
         </span>
         <button
@@ -500,10 +500,10 @@ function SlotCard({
 
         {/* ── Row 2.5: モデル切替方式 ── */}
         <div style={{
-          border: "1px solid #eee", borderRadius: 4,
-          padding: "4px 10px", background: "#fafafa", marginBottom: 6,
+          border: "1px solid var(--secondary)", borderRadius: 4,
+          padding: "4px 10px", background: "var(--surface-toolbar)", marginBottom: 6,
         }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#555", marginRight: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)", marginRight: 10 }}>
             モデル切替方式
           </span>
           <label style={{ fontSize: 12, cursor: "pointer", marginRight: 10, display: "inline-flex", alignItems: "center", gap: 2 }}>
@@ -539,8 +539,8 @@ function SlotCard({
           {showKimiWarning && (
             <div style={{
               marginTop: 6, padding: "4px 8px",
-              background: "#fff3cd", border: "1px solid #ffc107", borderRadius: 4,
-              fontSize: 12, fontWeight: 600, color: "#856404",
+              background: "var(--warning-soft)", border: "1px solid var(--warning)", borderRadius: 4,
+              fontSize: 12, fontWeight: 600, color: "var(--warning-text)",
             }}>
               ⚠ Kimi / Moonshot は「同一モデル + thinking」方式です。「同一モデル + thinking」を選択してください。
             </div>
@@ -551,7 +551,7 @@ function SlotCard({
         {isSameModel ? (
           /* ── same_model_with_thinking: single input ── */
           <div style={{ marginBottom: 8 }}>
-            <label style={{ ...labelS, color: "#333" }}>
+            <label style={{ ...labelS, color: "var(--foreground)" }}>
               共通モデル名
             </label>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -579,7 +579,7 @@ function SlotCard({
               </button>
               <TestChip result={flashTestResult} errorMessage={flashTestError} />
             </div>
-            <div style={{ fontSize: 11, color: "#888", marginTop: 3 }}>
+            <div style={{ fontSize: 11, color: "var(--subtle-foreground)", marginTop: 3 }}>
               Pro実行時は thinking: {`{ type: "enabled" }`} を付加、Flash実行時は thinking なし
             </div>
           </div>
@@ -587,7 +587,7 @@ function SlotCard({
           /* ── separate_models / none_or_unknown: two columns ── */
           <div style={{ display: "flex", gap: 12, marginBottom: 8 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <label style={{ ...labelS, color: "#107c10" }}>
+              <label style={{ ...labelS, color: "var(--success)" }}>
                 Pro / reasoning モデル名
               </label>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
@@ -609,7 +609,7 @@ function SlotCard({
               </div>
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <label style={{ ...labelS, color: "#1a73e8" }}>
+              <label style={{ ...labelS, color: "var(--primary)" }}>
                 Flash / fast モデル名
               </label>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
@@ -635,11 +635,11 @@ function SlotCard({
 
         {/* ── Row 4: APIキー設定 ── */}
         <div style={{
-          border: "1px solid #eee", borderRadius: 4,
-          padding: "6px 10px", background: "#fafafa",
+          border: "1px solid var(--secondary)", borderRadius: 4,
+          padding: "6px 10px", background: "var(--surface-toolbar)",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#555" }}>APIキー設定</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}>APIキー設定</span>
             <label style={{ fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 2 }}>
               <input
                 type="radio"
@@ -705,10 +705,10 @@ function SlotCard({
           {/* ── Storage mode (only for direct input) ── */}
           {slot.apiKeyMode === "direct" && (
             <div style={{
-              borderTop: "1px solid #e0e0e0", marginTop: 6, paddingTop: 6,
+              borderTop: "1px solid var(--border)", marginTop: 6, paddingTop: 6,
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: "#555" }}>APIキー保存方式</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}>APIキー保存方式</span>
                 <label style={{ fontSize: 11, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 2 }}>
                   <input
                     type="radio"
@@ -728,7 +728,7 @@ function SlotCard({
                       checked={slot.apiKeyStorage === "windows_hello"}
                       onChange={() => onUpdateSlot(slot.name, "apiKeyStorage", "windows_hello")}
                     />
-                    Windows Helloで保護 <span style={{ color: "#107c10", fontSize: 10 }}>推奨</span>
+                    Windows Helloで保護 <span style={{ color: "var(--success)", fontSize: 10 }}>推奨</span>
                   </label>
                 )}
               </div>
@@ -746,7 +746,7 @@ function SlotCard({
                 />
               )}
               {slot.apiKeyStorage === "none" && (
-                <p style={{ fontSize: 12, fontWeight: 600, color: "#888", margin: "4px 0 0 0" }}>
+                <p style={{ fontSize: 12, fontWeight: 600, color: "var(--subtle-foreground)", margin: "4px 0 0 0" }}>
                   未保存
                 </p>
               )}
@@ -755,7 +755,7 @@ function SlotCard({
 
           {/* ── Env var status ── */}
           {slot.apiKeyMode === "env_var" && (
-            <p style={{ fontSize: 12, fontWeight: 600, color: envCheckResult === "set" ? "#107c10" : "#888", margin: "4px 0 0 0" }}>
+            <p style={{ fontSize: 12, fontWeight: 600, color: envCheckResult === "set" ? "var(--success)" : "var(--subtle-foreground)", margin: "4px 0 0 0" }}>
               環境変数を使用
             </p>
           )}
@@ -848,20 +848,20 @@ export default function SettingsPanel(props: SettingsPanelProps) {
 
   const dbCardHeaderBase: React.CSSProperties = {
     display: "flex", alignItems: "center", gap: 10,
-    padding: "10px 12px", background: "#f7f7f7",
-    border: "1px solid #e0e0e0", borderRadius: 6,
+    padding: "10px 12px", background: "var(--surface-toolbar)",
+    border: "1px solid var(--border)", borderRadius: 6,
     cursor: "pointer", userSelect: "none",
   };
   const dbCardBodyStyle: React.CSSProperties = {
-    padding: "10px 12px", border: "1px solid #e0e0e0",
+    padding: "10px 12px", border: "1px solid var(--border)",
     borderTop: "none", borderRadius: "0 0 6px 6px",
-    marginTop: -1, marginBottom: 12, background: "#fff",
+    marginTop: -1, marginBottom: 12, background: "var(--background)",
   };
 
   const tabBtnBase: React.CSSProperties = {
     padding: "4px 10px",
-    border: "1px solid #ccc",
-    background: "#f0f0f0",
+    border: "1px solid var(--border-strong)",
+    background: "var(--secondary)",
     cursor: "pointer",
     fontSize: 11,
     fontWeight: 600,
@@ -887,9 +887,9 @@ export default function SettingsPanel(props: SettingsPanelProps) {
               key={key}
               style={{
                 ...tabBtnBase,
-                background: isActive ? "#fff" : "#f0f0f0",
-                borderBottom: isActive ? "2px solid #0078d4" : "1px solid #ccc",
-                color: isActive ? "#0078d4" : "#555",
+                background: isActive ? "var(--background)" : "var(--secondary)",
+                borderBottom: isActive ? "2px solid var(--primary)" : "1px solid var(--border-strong)",
+                color: isActive ? "var(--primary)" : "var(--muted-foreground)",
               }}
               onClick={() => setActiveTab(key)}
             >
@@ -897,7 +897,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
             </button>
           );
         })}
-        <div style={{ flex: 1, borderBottom: "1px solid #ccc", minWidth: 20 }} />
+        <div style={{ flex: 1, borderBottom: "1px solid var(--border-strong)", minWidth: 20 }} />
       </div>
 
       {/* Tab content */}
@@ -907,7 +907,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
           <button onClick={onSaveAppSettings} style={{ fontWeight: 600 }}>
             設定を保存
           </button>
-          <span style={{ fontSize: 11, color: "#888" }}>
+          <span style={{ fontSize: 11, color: "var(--subtle-foreground)" }}>
             APIキーは「Windows Helloで保存」を押した場合のみapp_settings.secrets.jsonにDPAPIで保護して保存されます。
           </span>
           <button
@@ -961,7 +961,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                   すべて接続確認
                 </button>
                 {testAllProgress && (
-                  <span style={{ fontSize: 10, color: "#0078d4", whiteSpace: "nowrap" }}>{testAllProgress}</span>
+                  <span style={{ fontSize: 10, color: "var(--primary)", whiteSpace: "nowrap" }}>{testAllProgress}</span>
                 )}
               </div>
             </div>
@@ -983,15 +983,15 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                       onClick={(e) => e.stopPropagation()} style={{ margin: 0 }} />
                     <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>PubMed / NCBI API</span>
                     {dbChip(pubmedEnabled, pubmedConnectionTestResult, pubmedEnvCheckResult)}
-                    <span style={{ fontSize: 11, color: "#888" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
+                    <span style={{ fontSize: 11, color: "var(--subtle-foreground)" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
                   </div>
                   {isExp && (
                     <div style={dbCardBodyStyle} onClick={(e) => e.stopPropagation()}>
                       {!pubmedEnabled ? (
-                        <p style={{ fontSize: 12, color: "#888", margin: 0 }}>PubMed / NCBI APIは未使用です。使用する場合はチェックを入れてください。</p>
+                        <p style={{ fontSize: 12, color: "var(--subtle-foreground)", margin: 0 }}>PubMed / NCBI APIは未使用です。使用する場合はチェックを入れてください。</p>
                       ) : (
                         <div>
-                          <p style={{ fontSize: 11, color: "#888", margin: "0 0 10px 0" }}>PubMed検索・書誌情報取得に使用。APIキーなしでも利用可。NCBI_API_KEYでレート制限緩和。</p>
+                          <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 10px 0" }}>PubMed検索・書誌情報取得に使用。APIキーなしでも利用可。NCBI_API_KEYでレート制限緩和。</p>
                           <div className="api-key-mode-row">
                             <label className="api-key-mode-label">APIキー設定方式</label>
                             <label className="api-key-radio-label"><input type="radio" name="pubmed-key-mode" value="direct" checked={pubmedApiKeyMode === "direct"} onChange={() => onPubmedApiKeyModeChange("direct")} />APIキーを直接入力</label>
@@ -1035,15 +1035,15 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                       onClick={(e) => e.stopPropagation()} style={{ margin: 0 }} />
                     <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Google Books API</span>
                     {dbChip(googleBooksEnabled, gbConnectionTestResult, gbEnvCheckResult)}
-                    <span style={{ fontSize: 11, color: "#888" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
+                    <span style={{ fontSize: 11, color: "var(--subtle-foreground)" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
                   </div>
                   {isExp && (
                     <div style={dbCardBodyStyle} onClick={(e) => e.stopPropagation()}>
                       {!googleBooksEnabled ? (
-                        <p style={{ fontSize: 12, color: "#888", margin: 0 }}>Google Books APIは未使用です。使用する場合はチェックを入れてください。</p>
+                        <p style={{ fontSize: 12, color: "var(--subtle-foreground)", margin: 0 }}>Google Books APIは未使用です。使用する場合はチェックを入れてください。</p>
                       ) : (
                         <div>
-                          <p style={{ fontSize: 11, color: "#888", margin: "0 0 10px 0" }}>APIキー設定でレート制限緩和。未設定でも基本検索は利用可能。</p>
+                          <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 10px 0" }}>APIキー設定でレート制限緩和。未設定でも基本検索は利用可能。</p>
                           <div className="api-key-mode-row">
                             <label className="api-key-mode-label">APIキー設定方式</label>
                             <label className="api-key-radio-label"><input type="radio" name="gb-key-mode" value="direct" checked={googleBooksApiKeyMode === "direct"} onChange={() => onGoogleBooksApiKeyModeChange("direct")} />APIキーを直接入力</label>
@@ -1088,15 +1088,15 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                       onClick={(e) => e.stopPropagation()} style={{ margin: 0 }} />
                     <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>CiNii Research API</span>
                     {dbChip(ciniiEnabled, ""/*no test*/, ciniiCheckResult)}
-                    <span style={{ fontSize: 11, color: "#888" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
+                    <span style={{ fontSize: 11, color: "var(--subtle-foreground)" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
                   </div>
                   {isExp && (
                     <div style={dbCardBodyStyle} onClick={(e) => e.stopPropagation()}>
                       {!ciniiEnabled ? (
-                        <p style={{ fontSize: 12, color: "#888", margin: 0 }}>CiNii Research APIは未使用です。使用する場合はチェックを入れてください。</p>
+                        <p style={{ fontSize: 12, color: "var(--subtle-foreground)", margin: 0 }}>CiNii Research APIは未使用です。使用する場合はチェックを入れてください。</p>
                       ) : (
                         <div>
-                          <p style={{ fontSize: 11, color: "#888", margin: "0 0 10px 0" }}>
+                          <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 10px 0" }}>
                             日本の学術論文の照合に使用します。CiNii Research APIのappidを入力してください。
                             <a href="https://support.nii.ac.jp/ja/cinii/api/developer" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 4 }}>デベロッパー登録</a>
                           </p>
@@ -1131,15 +1131,15 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                       onClick={(e) => e.stopPropagation()} style={{ margin: 0 }} />
                     <span style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Semantic Scholar API</span>
                     {dbChip(semanticScholarEnabled, ssConnectionTestResult, ssEnvCheckResult)}
-                    <span style={{ fontSize: 11, color: "#888" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
+                    <span style={{ fontSize: 11, color: "var(--subtle-foreground)" }}>{isExp ? "▼ 折りたたむ" : "▶ 展開"}</span>
                   </div>
                   {isExp && (
                     <div style={dbCardBodyStyle} onClick={(e) => e.stopPropagation()}>
                       {!semanticScholarEnabled ? (
-                        <p style={{ fontSize: 12, color: "#888", margin: 0 }}>Semantic Scholar APIは未使用です。使用する場合はチェックを入れてください。</p>
+                        <p style={{ fontSize: 12, color: "var(--subtle-foreground)", margin: 0 }}>Semantic Scholar APIは未使用です。使用する場合はチェックを入れてください。</p>
                       ) : (
                         <div>
-                          <p style={{ fontSize: 11, color: "#888", margin: "0 0 10px 0" }}>Crossref/PubMedで見つからない論文、DOIなし文献、古い文献などの検索候補取得に使用。</p>
+                          <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 10px 0" }}>Crossref/PubMedで見つからない論文、DOIなし文献、古い文献などの検索候補取得に使用。</p>
                           <div className="api-key-mode-row">
                             <label className="api-key-mode-label">APIキー設定方式</label>
                             <label className="api-key-radio-label"><input type="radio" name="ss-key-mode" value="direct" checked={semanticScholarApiKeyMode === "direct"} onChange={() => onSemanticScholarApiKeyModeChange("direct")} />APIキーを直接入力</label>

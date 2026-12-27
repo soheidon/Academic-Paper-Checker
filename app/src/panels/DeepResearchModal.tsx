@@ -63,14 +63,14 @@ export default function DeepResearchModal({
 
   const overlayStyle: React.CSSProperties = {
     position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-    background: "rgba(0,0,0,0.4)", zIndex: 1000,
+    background: "var(--surface-overlay)", zIndex: 1000,
     display: "flex", alignItems: "center", justifyContent: "center",
   };
 
   const modalStyle: React.CSSProperties = {
-    background: "#fff", borderRadius: 8, padding: 20,
+    background: "var(--background)", borderRadius: 8, padding: 20,
     width: 800, maxHeight: "90vh", display: "flex", flexDirection: "column",
-    boxShadow: "0 4px 24px rgba(0,0,0,0.25)",
+    boxShadow: "0 4px 24px var(--shadow-color)",
   };
 
   const charCount = text.length.toLocaleString();
@@ -86,7 +86,7 @@ export default function DeepResearchModal({
         {/* Source & date row */}
         <div style={{ display: "flex", gap: 12, marginBottom: 8 }}>
           <div style={{ flex: 1 }}>
-            <label style={{ fontSize: 11, fontWeight: 600, color: "#555", display: "block", marginBottom: 2 }}>
+            <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 2 }}>
               外部AI
             </label>
             <select
@@ -101,7 +101,7 @@ export default function DeepResearchModal({
           </div>
           {sourceName === "Other" && (
             <div style={{ flex: 1 }}>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "#555", display: "block", marginBottom: 2 }}>
+              <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 2 }}>
                 外部AI名
               </label>
               <input
@@ -115,7 +115,7 @@ export default function DeepResearchModal({
             </div>
           )}
           <div style={{ flex: 1 }}>
-            <label style={{ fontSize: 11, fontWeight: 600, color: "#555", display: "block", marginBottom: 2 }}>
+            <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 2 }}>
               実行日
             </label>
             <input
@@ -130,9 +130,9 @@ export default function DeepResearchModal({
         </div>
 
         {/* Main textarea */}
-        <label style={{ fontSize: 11, fontWeight: 600, color: "#555", display: "block", marginBottom: 2 }}>
+        <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 2 }}>
           結果テキスト
-          <span style={{ fontWeight: 400, color: "#aaa", marginLeft: 8 }}>{charCount} 字</span>
+          <span style={{ fontWeight: 400, color: "var(--disabled-foreground)", marginLeft: 8 }}>{charCount} 字</span>
         </label>
         <textarea
           className="text-input"
@@ -150,7 +150,7 @@ export default function DeepResearchModal({
         />
 
         {/* Notes */}
-        <label style={{ fontSize: 11, fontWeight: 600, color: "#555", display: "block", marginTop: 8, marginBottom: 2 }}>
+        <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginTop: 8, marginBottom: 2 }}>
           メモ
         </label>
         <textarea
@@ -168,7 +168,7 @@ export default function DeepResearchModal({
         />
 
         {/* Action buttons */}
-        <div style={{ display: "flex", gap: 8, marginTop: 12, paddingTop: 10, borderTop: "1px solid #eee" }}>
+        <div style={{ display: "flex", gap: 8, marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--secondary)" }}>
           <button onClick={handleSave} style={{ fontWeight: 600, flex: 1 }}>
             保存
           </button>

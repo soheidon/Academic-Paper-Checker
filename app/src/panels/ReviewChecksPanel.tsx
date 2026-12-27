@@ -1159,7 +1159,7 @@ Notes:
                 <span className="status-chip running">実行中...</span>
                 <button
                   onClick={() => onCancelCheck(checkName, runningSlot?.name || "")}
-                  style={{ fontSize: "11px", height: "22px", padding: "1px 6px", color: "#c00" }}
+                  style={{ fontSize: "11px", height: "22px", padding: "1px 6px", color: "var(--destructive)" }}
                 >
                   取消
                 </button>
@@ -1175,7 +1175,7 @@ Notes:
             if (doneCount > 0) return <span className="status-chip running">一部未完了</span>;
             const anyFailed = reviewers.some(s => results[s.name] === "failed");
             if (anyFailed) return <span className="status-chip err">失敗</span>;
-            return <span className="status-chip" style={{color:"#aaa",borderColor:"#ccc"}}>未完了</span>;
+            return <span className="status-chip" style={{color:"var(--disabled-foreground)",borderColor:"var(--border-strong)"}}>未完了</span>;
           })()}
           {/* Re-evaluation status (always visible, even when detail collapsed) */}
           {reevaluationRunning[checkName] && <span className="status-chip running">再評価中...</span>}
@@ -1187,11 +1187,11 @@ Notes:
         {detailOpen && (
           <div style={{
             marginTop: 6, padding: "8px 10px",
-            background: "#f9f9fb", borderRadius: 6,
-            border: "1px solid #e8e8ec",
+            background: "var(--surface-elevated)", borderRadius: 6,
+            border: "1px solid var(--secondary)",
           }}>
             {/* Status summary inside detail */}
-            <div style={{ marginBottom: 6, fontSize: "11px", color: "#888" }}>
+            <div style={{ marginBottom: 6, fontSize: "11px", color: "var(--subtle-foreground)" }}>
               {(() => {
                 const doneCount = reviewers.filter(s => results[s.name] === "done").length;
                 const total = reviewers.length;
@@ -1206,7 +1206,7 @@ Notes:
               const isDone = result === "done";
               return (
                 <div key={slot.name} style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 4 }}>
-                  <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>{slotDisplayName(slot.name)}</span>
+                  <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>{slotDisplayName(slot.name)}</span>
                   <button
                     onClick={() => onCheck(slot.name)}
                     disabled={!crossrefReallyDone || isRunning || !allReviewersConfigured}
@@ -1224,7 +1224,7 @@ Notes:
                       <span className="status-chip running">実行中...</span>
                       <button
                         onClick={() => onCancelCheck(checkName, slot.name)}
-                        style={{ fontSize: "11px", height: "22px", padding: "1px 6px", color: "#c00" }}
+                        style={{ fontSize: "11px", height: "22px", padding: "1px 6px", color: "var(--destructive)" }}
                       >
                         取消
                       </button>
@@ -1242,8 +1242,8 @@ Notes:
               );
             })}
             {/* Merge row */}
-            <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, paddingTop: 4, borderTop: "1px solid #e0e0e6" }}>
-              <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>統合</span>
+            <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, paddingTop: 4, borderTop: "1px solid var(--border)" }}>
+              <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>統合</span>
               <button
                 onClick={onMerge}
                 disabled={mergeRunning || !anyReviewerDone(results)}
@@ -1260,9 +1260,9 @@ Notes:
 
             {/* External check row */}
             {mergeDone && (
-              <div style={{ marginTop: 4, paddingTop: 4, borderTop: "1px solid #e0e0e6" }}>
+              <div style={{ marginTop: 4, paddingTop: 4, borderTop: "1px solid var(--border)" }}>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>外部評価</span>
+                  <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>外部評価</span>
                   <button
                     onClick={() => buildAndCopyExternalPrompt(checkName)}
                     disabled={!mergeDone}
@@ -1285,7 +1285,7 @@ Notes:
                   return (
                     <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 3 }}>
                       <span className="status-chip ok" style={{ fontSize: "10px", padding: "0 5px", lineHeight: "16px" }}>評価済</span>
-                      <span style={{ fontSize: "11px", color: "#666" }}>
+                      <span style={{ fontSize: "11px", color: "var(--muted-foreground)" }}>
                         同意:{agree}, 否認:{disagree}{partial > 0 ? `, 部分:${partial}` : ""}
                       </span>
                     </div>
@@ -1301,14 +1301,14 @@ Notes:
               const isRunning = reevaluationRunning[checkName] === true;
               const reData = reevaluationData[checkName];
               return (
-                <div style={{ marginTop: 4, paddingTop: 4, borderTop: "1px solid #e0e0e6" }}>
+                <div style={{ marginTop: 4, paddingTop: 4, borderTop: "1px solid var(--border)" }}>
                   {disputed.length === 0 && (
-                    <div style={{ fontSize: "11px", color: "#888", marginBottom: 4 }}>
+                    <div style={{ fontSize: "11px", color: "var(--subtle-foreground)", marginBottom: 4 }}>
                       ツールと外部評価が一致したため再評価を実行する必要はありません
                     </div>
                   )}
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                    <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>再評価</span>
+                    <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>再評価</span>
                     <button
                       onClick={() => onReEvaluate?.(checkName)}
                       disabled={isRunning || !onReEvaluate}
@@ -1326,7 +1326,7 @@ Notes:
                     return (
                       <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 3 }}>
                         <span className="status-chip ok" style={{ fontSize: "10px", padding: "0 5px", lineHeight: "16px" }}>再評価済</span>
-                        <span style={{ fontSize: "11px", color: "#666" }}>
+                        <span style={{ fontSize: "11px", color: "var(--muted-foreground)" }}>
                           ツール支持:{toolOk}, 外部支持:{extOk}{part > 0 ? `, 部分:${part}` : ""}
                         </span>
                       </div>
@@ -1336,7 +1336,7 @@ Notes:
               );
             })()}
             {/* Clear cache — reset all results for this check */}
-            <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #e0e0e6" }}>
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
               <button
                 onClick={() => {
                   setExternalCheckData(prev => ({ ...prev, [checkName]: null }));
@@ -1390,16 +1390,16 @@ Notes:
     if (s === "major") return <span className="status-chip err">重大</span>;
     if (s === "minor") return <span style={{
       display: "inline-block", padding: "1px 6px", borderRadius: 3,
-      fontSize: "11px", fontWeight: 600, background: "#f0ad4e", color: "#fff"
+      fontSize: "11px", fontWeight: 600, background: "var(--warning)", color: "var(--background)"
     }}>軽微</span>;
     return <span className="status-chip">{s}</span>;
   };
 
   const confidenceBadge = (c: string) => {
-    const color = c === "high" ? "#5cb85c" : c === "medium" ? "#f0ad4e" : "#999";
+    const color = c === "high" ? "var(--success)" : c === "medium" ? "var(--warning)" : "var(--subtle-foreground)";
     return <span style={{
       display: "inline-block", padding: "1px 6px", borderRadius: 3,
-      fontSize: "10px", fontWeight: 600, background: color, color: "#fff"
+      fontSize: "10px", fontWeight: 600, background: color, color: "var(--background)"
     }}>{c === "high" ? "高" : c === "medium" ? "中" : "低"}</span>;
   };
 
@@ -1437,13 +1437,13 @@ Notes:
     const enCol: React.CSSProperties = hasJa
       ? { flex: "1 1 50%", minWidth: 0, paddingRight: 6 }
       : { flex: "1 1 100%", minWidth: 0 };
-    const jaCol: React.CSSProperties = { flex: "1 1 50%", minWidth: 0, paddingLeft: 6, borderLeft: "1px solid #e0dcc0" };
+    const jaCol: React.CSSProperties = { flex: "1 1 50%", minWidth: 0, paddingLeft: 6, borderLeft: "1px solid var(--warning-border)" };
 
     return (
       <div key={fid || i} style={{
-        border: isSelected ? "1px solid #4caf50" : "1px solid #e0e0e0",
+        border: isSelected ? "1px solid var(--success)" : "1px solid var(--border)",
         borderRadius: 6, padding: "10px 12px",
-        marginTop: 8, background: isSelected ? "#fafffa" : "#fff",
+        marginTop: 8, background: isSelected ? "var(--success-soft)" : "var(--background)",
         opacity: isSelected ? 1 : 0.55,
       }}>
         {/* Header: checkbox + #N + severity + confidence + category + move button */}
@@ -1458,7 +1458,7 @@ Notes:
           <strong>#{i + 1}</strong>
           {severityBadge(f.severity)}
           {confidenceBadge(f.confidence)}
-          <span style={{ fontSize: "11px", color: "#555" }}>{f.category}</span>
+          <span style={{ fontSize: "11px", color: "var(--muted-foreground)" }}>{f.category}</span>
           {/* Move to another block button (merged view only) */}
           {viewerSlot === "merged" && viewerCheck && (
             <>
@@ -1467,8 +1467,8 @@ Notes:
                   onClick={() => setMoveDropdown(prev => ({ ...prev, [fid]: true }))}
                   style={{
                     fontSize: "10px", padding: "2px 7px",
-                    background: "transparent", border: "1px solid #9c27b0",
-                    borderRadius: 3, color: "#9c27b0", cursor: "pointer",
+                    background: "transparent", border: "1px solid var(--purple)",
+                    borderRadius: 3, color: "var(--purple)", cursor: "pointer",
                     fontWeight: 500, marginLeft: "auto",
                   }}
                 >
@@ -1479,8 +1479,8 @@ Notes:
                   onClick={() => setMoveDropdown(prev => ({ ...prev, [fid]: false }))}
                   style={{
                     fontSize: "10px", padding: "2px 8px",
-                    background: "#9c27b0", border: "none",
-                    borderRadius: 3, color: "#fff", cursor: "pointer",
+                    background: "var(--purple)", border: "none",
+                    borderRadius: 3, color: "var(--background)", cursor: "pointer",
                     fontWeight: 500, marginLeft: "auto",
                   }}
                 >
@@ -1494,11 +1494,11 @@ Notes:
         {/* Move destination selector (appears below header when active) */}
         {viewerSlot === "merged" && viewerCheck && moveDropdown[fid] && (
           <div style={{
-            border: "1px solid #9c27b0", borderRadius: 4,
-            padding: "5px 8px", marginBottom: 6, background: "#fce4ec",
+            border: "1px solid var(--purple)", borderRadius: 4,
+            padding: "5px 8px", marginBottom: 6, background: "var(--destructive-soft)",
             display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap",
           }}>
-            <span style={{ fontSize: "11px", fontWeight: 600, color: "#6a1b9a", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--purple)", whiteSpace: "nowrap" }}>
               ➡ 移動先:
             </span>
             {MOVE_TARGET_CHECKS.filter(tc => tc.key !== viewerCheck).map(tc => (
@@ -1510,8 +1510,8 @@ Notes:
                 }}
                 style={{
                   fontSize: "11px", padding: "3px 10px",
-                  background: "#9c27b0", border: "none",
-                  borderRadius: 4, color: "#fff", cursor: "pointer",
+                  background: "var(--purple)", border: "none",
+                  borderRadius: 4, color: "var(--background)", cursor: "pointer",
                   fontWeight: 500,
                 }}
               >
@@ -1523,7 +1523,7 @@ Notes:
 
         {/* Location + text excerpt */}
         {f.location && (
-          <div style={{ fontSize: "11px", color: "#666", marginBottom: 8 }}>
+          <div style={{ fontSize: "11px", color: "var(--muted-foreground)", marginBottom: 8 }}>
             {f.location.section && <span>📍 {f.location.section}</span>}
             {(() => {
               const pStart = f.location.paragraph_start;
@@ -1553,10 +1553,10 @@ Notes:
               return (
                 <span> {paraLabel || ""}
                   {lineStart != null && (
-                    <span style={{ color: "#888" }}>
+                    <span style={{ color: "var(--subtle-foreground)" }}>
                       {" "}(行 {lineStart}{lineEnd && lineEnd !== lineStart ? `–${lineEnd}` : ""})
                       {matchDetail?.method && matchDetail.method !== "none" && (
-                        <span style={{ fontSize: "9px", color: "#aaa", marginLeft: 3 }}>[{matchDetail.method}]</span>
+                        <span style={{ fontSize: "9px", color: "var(--disabled-foreground)", marginLeft: 3 }}>[{matchDetail.method}]</span>
                       )}
                     </span>
                   )}
@@ -1568,9 +1568,9 @@ Notes:
               const isMeta = metaCommentIds.has(cid);
               return (
                 <div style={{
-                  marginTop: 2, padding: "4px 8px", background: isMeta ? "#fff" : "#f9f9f9",
-                  borderLeft: `3px solid ${isMeta ? "#ddd" : "#ccc"}`, fontSize: "11px",
-                  color: isMeta ? "#888" : "#444",
+                  marginTop: 2, padding: "4px 8px", background: isMeta ? "var(--background)" : "var(--surface-elevated)",
+                  borderLeft: `3px solid ${isMeta ? "var(--border)" : "var(--border-strong)"}`, fontSize: "11px",
+                  color: isMeta ? "var(--subtle-foreground)" : "var(--foreground)",
                   fontStyle: isMeta ? "normal" : "italic",
                   borderRadius: "0 3px 3px 0",
                 }}>
@@ -1583,13 +1583,13 @@ Notes:
 
         {/* ── ツールの指摘 ── */}
         <div style={{
-          border: "1px solid #d0d0d8", borderRadius: 4,
+          border: "1px solid var(--border-strong)", borderRadius: 4,
           marginBottom: 6, overflow: "hidden",
         }}>
           <div style={{
-            fontSize: "11px", fontWeight: 600, color: "#444",
-            background: "#f0f0f4", padding: "3px 8px",
-            borderBottom: "1px solid #d0d0d8",
+            fontSize: "11px", fontWeight: 600, color: "var(--foreground)",
+            background: "var(--secondary)", padding: "3px 8px",
+            borderBottom: "1px solid var(--border-strong)",
           }}>
             ツールの指摘（{sourceLabel}）
           </div>
@@ -1606,7 +1606,7 @@ Notes:
             {hasJa && (
               <div style={jaCol}>
                 {jaIssue && (
-                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#5a3e00" }}>
+                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--warning-text)" }}>
                     {jaIssue}
                   </div>
                 )}
@@ -1618,12 +1618,12 @@ Notes:
         {/* ── 外部評価 ── */}
         {ev && (
           <div style={{
-            border: `1px solid ${ev.verdict === "agree" ? "#a5d6a7" : ev.verdict === "disagree" ? "#ef9a9a" : "#ffe082"}`,
+            border: `1px solid ${ev.verdict === "agree" ? "var(--success-border)" : ev.verdict === "disagree" ? "var(--destructive-border)" : "var(--warning-border)"}`,
             borderRadius: 4, marginBottom: 6, overflow: "hidden",
           }}>
             <div style={{
-              fontSize: "11px", fontWeight: 600, color: "#fff",
-              background: ev.verdict === "agree" ? "#4caf50" : ev.verdict === "disagree" ? "#e74c3c" : "#f0ad4e",
+              fontSize: "11px", fontWeight: 600, color: "var(--background)",
+              background: ev.verdict === "agree" ? "var(--success)" : ev.verdict === "disagree" ? "var(--destructive)" : "var(--warning)",
               padding: "3px 8px",
             }}>
               外部評価: {ev.verdict === "agree" ? "同意" : ev.verdict === "disagree" ? "否認" : "一部同意"}
@@ -1631,14 +1631,14 @@ Notes:
             <div style={{ display: "flex", padding: "6px 8px", gap: 0 }}>
               <div style={enCol}>
                 {ev.reasoning && (
-                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#444" }}>
+                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--foreground)" }}>
                     {ev.reasoning}
                   </div>
                 )}
               </div>
               {ev.reasoning_ja && (
                 <div style={jaCol}>
-                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#5a3e00" }}>
+                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--warning-text)" }}>
                     {ev.reasoning_ja}
                   </div>
                 </div>
@@ -1650,12 +1650,12 @@ Notes:
         {/* ── 著者向け指摘文（再評価結果を統合）── */}
         {(rv || enIssue) && (
           <div style={{
-            border: "2px solid #1b5e20",
+            border: "2px solid var(--success-text)",
             borderRadius: 4, marginBottom: 6, overflow: "hidden",
           }}>
             <div style={{
-              fontSize: "11px", fontWeight: 600, color: "#fff",
-              background: "#1b5e20",
+              fontSize: "11px", fontWeight: 600, color: "var(--background)",
+              background: "var(--success-text)",
               padding: "3px 8px",
             }}>
               ✎ 著者向け指摘文
@@ -1668,13 +1668,13 @@ Notes:
             {/* Author-facing comment text */}
             <div style={{ display: "flex", padding: "6px 8px", gap: 0 }}>
               <div style={enCol}>
-                <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#333" }}>
+                <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--foreground)" }}>
                   {rv?.author_comment || enIssue}
                 </div>
               </div>
               {(rv?.author_comment_ja || jaIssue) && (
                 <div style={jaCol}>
-                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#1a3a00" }}>
+                  <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--success-text)" }}>
                     {rv?.author_comment_ja || jaIssue}
                   </div>
                 </div>
@@ -1682,17 +1682,17 @@ Notes:
             </div>
             {/* Re-evaluation reasoning: collapsed by default (internal reference) */}
             {rv?.reasoning && (
-              <details style={{ borderTop: "1px solid #c8e6c9", padding: "4px 8px", fontSize: "11px" }}>
-                <summary style={{ color: "#555", cursor: "pointer" }}>
+              <details style={{ borderTop: "1px solid var(--success-soft-strong)", padding: "4px 8px", fontSize: "11px" }}>
+                <summary style={{ color: "var(--muted-foreground)", cursor: "pointer" }}>
                   再評価の判断理由（内部参考）
                 </summary>
                 <div style={{ display: "flex", marginTop: 4, gap: 0 }}>
                   <div style={enCol}>
-                    <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#444" }}>{rv.reasoning}</div>
+                    <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--foreground)" }}>{rv.reasoning}</div>
                   </div>
                   {rv.reasoning_ja && (
                     <div style={jaCol}>
-                      <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#5a3e00" }}>{rv.reasoning_ja}</div>
+                      <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--warning-text)" }}>{rv.reasoning_ja}</div>
                     </div>
                   )}
                 </div>
@@ -1723,8 +1723,8 @@ Notes:
                   onClick={() => setOpts({ show: true })}
                   style={{
                     fontSize: "12px", padding: "4px 12px",
-                    background: "#fff3e0", border: "1px solid #ff9800",
-                    borderRadius: 4, cursor: "pointer", color: "#e65100",
+                    background: "var(--warning-soft)", border: "1px solid var(--warning)",
+                    borderRadius: 4, cursor: "pointer", color: "var(--warning-hover)",
                     fontWeight: 500,
                   }}
                 >
@@ -1738,8 +1738,8 @@ Notes:
                   onClick={() => setOpts({ show: true })}
                   style={{
                     fontSize: "12px", padding: "4px 12px",
-                    background: "#e3f2fd", border: "1px solid #42a5f5",
-                    borderRadius: 4, cursor: "pointer", color: "#1565c0",
+                    background: "var(--primary-soft)", border: "1px solid var(--primary)",
+                    borderRadius: 4, cursor: "pointer", color: "var(--primary-text)",
                     fontWeight: 500,
                   }}
                 >
@@ -1750,14 +1750,14 @@ Notes:
               {/* Expanded option area */}
               {opts.show && (
                 <div style={{
-                  border: existingSol ? "2px solid #42a5f5" : "1px solid #ff9800",
+                  border: existingSol ? "2px solid var(--primary)" : "1px solid var(--warning)",
                   borderRadius: 4, overflow: "hidden",
                 }}>
                   <div
                     onClick={() => setOpts({ show: false })}
                     style={{
-                      fontSize: "11px", fontWeight: 600, color: "#fff",
-                      background: existingSol ? "#42a5f5" : "#ff9800",
+                      fontSize: "11px", fontWeight: 600, color: "var(--background)",
+                      background: existingSol ? "var(--primary)" : "var(--warning)",
                       padding: "3px 8px", display: "flex", justifyContent: "space-between", alignItems: "center",
                       cursor: "pointer",
                     }}
@@ -1771,30 +1771,30 @@ Notes:
                     {/* Show existing solution if available */}
                     {existingSol && (
                       <div style={{
-                        border: "1px solid #bbdefb", borderRadius: 4,
+                        border: "1px solid var(--primary-border)", borderRadius: 4,
                         marginBottom: 8, overflow: "hidden",
                       }}>
                         <div style={{
-                          fontSize: "11px", fontWeight: 600, color: "#1565c0",
-                          background: "#e3f2fd", padding: "3px 8px",
-                          borderBottom: "1px solid #bbdefb",
+                          fontSize: "11px", fontWeight: 600, color: "var(--primary-text)",
+                          background: "var(--primary-soft)", padding: "3px 8px",
+                          borderBottom: "1px solid var(--primary-border)",
                         }}>
                           生成された解決策
                           {existingSol.include_in_output && (
-                            <span style={{ marginLeft: 8, fontSize: "10px", color: "#888" }}>
+                            <span style={{ marginLeft: 8, fontSize: "10px", color: "var(--subtle-foreground)" }}>
                               （最終出力に含める）
                             </span>
                           )}
                         </div>
                         <div style={{ display: "flex", padding: "6px 8px", gap: 0 }}>
                           <div style={enCol}>
-                            <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#333" }}>
+                            <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--foreground)" }}>
                               {existingSol.solution}
                             </div>
                           </div>
                           {existingSol.solution_ja && (
                             <div style={jaCol}>
-                              <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "#1a3a00" }}>
+                              <div style={{ fontSize: viewerFontSize, lineHeight: 1.5, color: "var(--success-text)" }}>
                                 {existingSol.solution_ja}
                               </div>
                             </div>
@@ -1805,7 +1805,7 @@ Notes:
 
                     {/* Additional prompt input */}
                     <div style={{ marginBottom: 6 }}>
-                      <label style={{ fontSize: "11px", fontWeight: 600, color: "#555", display: "block", marginBottom: 2 }}>
+                      <label style={{ fontSize: "11px", fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 2 }}>
                         追加プロンプト（任意）
                       </label>
                       <textarea
@@ -1815,14 +1815,14 @@ Notes:
                         placeholder="例：特に統計手法の改善に焦点を当ててください..."
                         style={{
                           width: "100%", fontSize: "11px", padding: "4px 6px",
-                          border: "1px solid #ccc", borderRadius: 3, resize: "vertical",
+                          border: "1px solid var(--border-strong)", borderRadius: 3, resize: "vertical",
                           fontFamily: "inherit",
                         }}
                       />
                     </div>
 
                     <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
-                      <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", color: "#555" }}>
+                      <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", color: "var(--muted-foreground)" }}>
                         <input
                           type="checkbox"
                           checked={opts.includeInOutput}
@@ -1840,9 +1840,9 @@ Notes:
                         disabled={isRunning}
                         style={{
                           fontSize: "12px", padding: "4px 16px",
-                          background: isRunning ? "#ccc" : "#1b5e20",
+                          background: isRunning ? "var(--border-strong)" : "var(--success-text)",
                           border: "none", borderRadius: 4,
-                          color: "#fff", cursor: isRunning ? "not-allowed" : "pointer",
+                          color: "var(--background)", cursor: isRunning ? "not-allowed" : "pointer",
                           fontWeight: 600,
                         }}
                       >
@@ -1852,7 +1852,7 @@ Notes:
 
                     {/* Additional prompt hint */}
                     {opts.additionalPrompt && (
-                      <div style={{ fontSize: "10px", color: "#999", marginTop: 2 }}>
+                      <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginTop: 2 }}>
                         追加プロンプト: {opts.additionalPrompt.slice(0, 80)}{opts.additionalPrompt.length > 80 ? "..." : ""}
                       </div>
                     )}
@@ -1879,7 +1879,7 @@ Notes:
       : { done: noveltyAchievementDone, running: noveltyAchievementRunning, content: noveltyAchievementContent, label: "新規性達成度", model: "", generatedAt: "" };
 
     return (
-      <div style={{ flex: 1, minWidth: 0, padding: "8px 12px", borderLeft: "1px solid #ccc", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      <div style={{ flex: 1, minWidth: 0, padding: "8px 12px", borderLeft: "1px solid var(--border-strong)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
         {/* ── Title line ── */}
         {activeContent.done && activeContent.content && (
           <div style={{ flexShrink: 0, display: "flex", gap: 8, alignItems: "center", marginBottom: 4, flexWrap: "wrap" }}>
@@ -1887,10 +1887,10 @@ Notes:
               新規性{" — "}{activeContent.label}
             </h3>
             {activeContent.model && (
-              <span style={{ fontSize: "11px", color: "#888" }}>{activeContent.model}</span>
+              <span style={{ fontSize: "11px", color: "var(--subtle-foreground)" }}>{activeContent.model}</span>
             )}
             {activeContent.generatedAt && (
-              <span style={{ fontSize: "11px", color: "#888" }}>
+              <span style={{ fontSize: "11px", color: "var(--subtle-foreground)" }}>
                 {new Date(activeContent.generatedAt).toLocaleString("ja-JP")}
               </span>
             )}
@@ -1900,15 +1900,15 @@ Notes:
         <div style={{ flexShrink: 0, display: "flex", gap: 8, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
           <span style={{ flex: 1 }} />
           {/* Font size toggle */}
-          <div style={{ display: "flex", gap: 2, border: "1px solid #ccc", borderRadius: 4, overflow: "hidden" }}>
+          <div style={{ display: "flex", gap: 2, border: "1px solid var(--border-strong)", borderRadius: 4, overflow: "hidden" }}>
             {([11, 13, 15] as const).map(size => (
               <button key={size}
                 onClick={() => setViewerFontSize(size)}
                 style={{
                   fontSize: 11, height: 24, padding: "0 8px",
                   border: "none", borderRadius: 0,
-                  background: viewerFontSize === size ? "#1b5e20" : "#f5f5f5",
-                  color: viewerFontSize === size ? "#fff" : "#555",
+                  background: viewerFontSize === size ? "var(--success-text)" : "var(--surface-subtle)",
+                  color: viewerFontSize === size ? "var(--background)" : "var(--muted-foreground)",
                   cursor: "pointer", fontWeight: viewerFontSize === size ? 600 : 400,
                 }}
               >
@@ -1948,7 +1948,7 @@ Notes:
         </div>
 
         {/* ── Sub-tab bar ── */}
-        <div style={{ flexShrink: 0, display: "flex", gap: 0, marginBottom: 8, borderBottom: "2px solid #1b5e20" }}>
+        <div style={{ flexShrink: 0, display: "flex", gap: 0, marginBottom: 8, borderBottom: "2px solid var(--success-text)" }}>
           {(["journal_fit", "universal", "journal_tier", "achievement"] as const).map(tab => {
             const label = tab === "journal_fit" ? "ジャーナル適合評価" : tab === "universal" ? "テーマ新規性評価" : tab === "journal_tier" ? "適正雑誌" : "新規性達成度";
             const active = noveltyReviewTab === tab;
@@ -1958,8 +1958,8 @@ Notes:
                 style={{
                   fontSize: 12, padding: "6px 14px", border: "none",
                   borderRadius: "4px 4px 0 0",
-                  background: active ? "#1b5e20" : "#e8e8e8",
-                  color: active ? "#fff" : "#555",
+                  background: active ? "var(--success-text)" : "var(--secondary)",
+                  color: active ? "var(--background)" : "var(--muted-foreground)",
                   cursor: "pointer", fontWeight: active ? 600 : 400,
                 }}
               >
@@ -1972,15 +1972,15 @@ Notes:
         {/* ── Content area ── */}
         <div style={{ flex: 1, minHeight: 0, overflowY: "auto", fontSize: viewerFontSize }}>
           {!noveltyAssessDone && (
-            <div style={{ color: "#aaa", padding: 40, textAlign: "center", fontSize: 13 }}>
+            <div style={{ color: "var(--disabled-foreground)", padding: 40, textAlign: "center", fontSize: 13 }}>
               先に「新規性チェック」メニューから新規性評価（Phase 5）を実行してください。
             </div>
           )}
           {noveltyAssessDone && activeContent.running && (
-            <div style={{ color: "#888", padding: 20, textAlign: "center" }}>生成中...</div>
+            <div style={{ color: "var(--subtle-foreground)", padding: 20, textAlign: "center" }}>生成中...</div>
           )}
           {noveltyAssessDone && !activeContent.running && !activeContent.done && (
-            <div style={{ color: "#aaa", padding: 40, textAlign: "center", fontSize: 13 }}>
+            <div style={{ color: "var(--disabled-foreground)", padding: 40, textAlign: "center", fontSize: 13 }}>
               「生成する」をクリックして{activeContent.label}を実行してください。
             </div>
           )}
@@ -1991,26 +1991,26 @@ Notes:
                 {/* Journal find table — full width, above EN/JA columns */}
                 {noveltyReviewTab === "journal_tier" && journalFindMergeDone && journalFindMergedContent && (
                   <div style={{
-                    marginBottom: 8, border: "2px solid #2e7d32", borderRadius: 6,
-                    background: "#f1f8e9", overflow: "hidden",
+                    marginBottom: 8, border: "2px solid var(--success)", borderRadius: 6,
+                    background: "var(--success-soft)", overflow: "hidden",
                   }}>
                     <div style={{
-                      background: "#2e7d32", color: "#fff", padding: "6px 12px",
+                      background: "var(--success)", color: "var(--background)", padding: "6px 12px",
                       fontSize: 13, fontWeight: 600,
                       display: "flex", alignItems: "center", justifyContent: "space-between",
                     }}>
                       <span>🏆 適切なジャーナル候補</span>
                       {journalFindMergedContentJa && (
                         <div style={{
-                          display: "flex", gap: 0, border: "1px solid rgba(255,255,255,0.4)",
+                          display: "flex", gap: 0, border: "1px solid var(--white-overlay-40)",
                           borderRadius: 4, overflow: "hidden", fontSize: 11,
                         }}>
                           <button
                             onClick={() => setJournalFindLang("en")}
                             style={{
                               padding: "2px 10px", border: "none", cursor: "pointer",
-                              background: journalFindLang === "en" ? "rgba(255,255,255,0.25)" : "transparent",
-                              color: "#fff", fontWeight: journalFindLang === "en" ? 600 : 400,
+                              background: journalFindLang === "en" ? "var(--white-overlay-25)" : "transparent",
+                              color: "var(--background)", fontWeight: journalFindLang === "en" ? 600 : 400,
                               fontSize: 11, lineHeight: 1.4,
                             }}
                           >
@@ -2020,8 +2020,8 @@ Notes:
                             onClick={() => setJournalFindLang("ja")}
                             style={{
                               padding: "2px 10px", border: "none", cursor: "pointer",
-                              background: journalFindLang === "ja" ? "rgba(255,255,255,0.25)" : "transparent",
-                              color: "#fff", fontWeight: journalFindLang === "ja" ? 600 : 400,
+                              background: journalFindLang === "ja" ? "var(--white-overlay-25)" : "transparent",
+                              color: "var(--background)", fontWeight: journalFindLang === "ja" ? 600 : 400,
                               fontSize: 11, lineHeight: 1.4,
                             }}
                           >
@@ -2035,8 +2035,8 @@ Notes:
                           disabled={journalFindTranslateRunning}
                           style={{
                             fontSize: 10, padding: "2px 10px", height: 22,
-                            background: "rgba(255,255,255,0.15)", color: "#fff",
-                            border: "1px solid rgba(255,255,255,0.3)", borderRadius: 3,
+                            background: "var(--white-overlay-15)", color: "var(--background)",
+                            border: "1px solid var(--white-overlay-30)", borderRadius: 3,
                             cursor: "pointer",
                           }}
                         >
@@ -2060,24 +2060,24 @@ Notes:
                 {/* EN / JA columns */}
                 <div style={{ display: "flex", gap: 8, flex: 1, minHeight: 0 }}>
                   <div style={hasJa ? { flex: 1, minWidth: 0, overflowY: "auto" } : { flex: 1, minWidth: 0, overflowY: "auto" }}>
-                    {hasJa && <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>EN</div>}
+                    {hasJa && <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>EN</div>}
                     <div
                       ref={noveltyEnRefCallback}
                       className="novelty-md"
                       style={{
-                        padding: 12, background: "#f8f8f8", border: "1px solid #e0e0e0",
+                        padding: 12, background: "var(--surface-toolbar)", border: "1px solid var(--border)",
                         borderRadius: 4, lineHeight: 1.6,
                       }}
                     />
                   </div>
                   {hasJa && (
                     <div style={{ flex: 1, minWidth: 0, overflowY: "auto" }}>
-                      <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>日本語</div>
+                      <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>日本語</div>
                       <div
                         ref={noveltyJaRefCallback}
                         className="novelty-md"
                         style={{
-                          padding: 12, background: "#fef9e7", border: "1px solid #e0e0e0",
+                          padding: 12, background: "var(--warning-soft)", border: "1px solid var(--border)",
                           borderRadius: 4, lineHeight: 1.6,
                         }}
                       />
@@ -2088,7 +2088,7 @@ Notes:
             );
           })()}
           {noveltyAssessDone && activeContent.done && !activeContent.content && (
-            <div style={{ color: "#c00", padding: 20, textAlign: "center", fontSize: 13 }}>
+            <div style={{ color: "var(--destructive)", padding: 20, textAlign: "center", fontSize: 13 }}>
               生成に失敗しました。再度お試しください。
             </div>
           )}
@@ -2109,8 +2109,8 @@ Notes:
       : { flex: 1, minWidth: 0, overflowY: "auto", padding: "0 8px" };
 
     return (
-      <div style={{ flex: 1, minWidth: 0, padding: "8px 12px", borderLeft: "1px solid #ccc", overflowY: "auto", fontSize: viewerFontSize }}>
-        {viewerLoading && <div style={{ color: "#888", padding: 20 }}>読み込み中...</div>}
+      <div style={{ flex: 1, minWidth: 0, padding: "8px 12px", borderLeft: "1px solid var(--border-strong)", overflowY: "auto", fontSize: viewerFontSize }}>
+        {viewerLoading && <div style={{ color: "var(--subtle-foreground)", padding: 20 }}>読み込み中...</div>}
         {viewerError && <div className="status-banner err" style={{ margin: 8 }}>{viewerError}</div>}
         {translationError && <div className="status-banner err" style={{ margin: 8 }}>{translationError}</div>}
         {viewerData && (
@@ -2121,17 +2121,17 @@ Notes:
                 {CHECK_LABELS[viewerData.check_name] || viewerData.check_name}
                 {" — "}{viewerData.source === "merged" ? "統合結果" : slotDisplayName(viewerData.source)}
               </h3>
-              <span style={{ fontSize: "11px", color: "#888" }}>
+              <span style={{ fontSize: "11px", color: "var(--subtle-foreground)" }}>
                 {viewerData.model}{(viewerData.thinking_enabled || (viewerData.reasoning_tokens ?? 0) > 0) ? "+thinking" : ""}
               </span>
-              <span style={{ fontSize: "11px", color: "#888" }}>
+              <span style={{ fontSize: "11px", color: "var(--subtle-foreground)" }}>
                 {new Date(viewerData.generated_at).toLocaleString("ja-JP")}
               </span>
               <div style={{ flex: 1 }} />
               {/* Page number extraction */}
               <div style={{
                 display: "inline-flex", alignItems: "center", gap: 6,
-                border: "1px solid #bbb", borderRadius: 4,
+                border: "1px solid var(--border-strong)", borderRadius: 4,
                 padding: "3px 8px", flexWrap: "wrap",
               }}>
                 {(() => {
@@ -2147,7 +2147,7 @@ Notes:
                     }
                   }
                   return (
-                    <span style={{ fontSize: "11px", color: "#666", whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: "11px", color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>
                       {cardsWithLineNumber}/{findings.length} 取得
                     </span>
                   );
@@ -2158,15 +2158,15 @@ Notes:
                   disabled={getLineNumbersRunning}
                   style={{
                     fontSize: "11px", height: "24px", padding: "0 10px",
-                    border: "1px solid #ccc", borderRadius: 4,
-                    background: "#f5f5f5", cursor: "pointer",
+                    border: "1px solid var(--border-strong)", borderRadius: 4,
+                    background: "var(--surface-subtle)", cursor: "pointer",
                     whiteSpace: "nowrap",
                   }}
                 >
                   {getLineNumbersRunning ? "取得中..." : "行番号取得"}
                 </button>
                 {lineNumberError && (
-                  <span style={{ fontSize: "10px", color: "#c62828", maxWidth: 300, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={lineNumberError}>
+                  <span style={{ fontSize: "10px", color: "var(--destructive)", maxWidth: 300, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={lineNumberError}>
                     ⚠ {lineNumberError}
                   </span>
                 )}
@@ -2177,9 +2177,9 @@ Notes:
                     onClick={() => setLogExpanded(!logExpanded)}
                     style={{
                       fontSize: "10px", height: "20px", padding: "0 8px",
-                      border: "1px solid #ddd", borderRadius: 3,
-                      background: "#f0f0f0", cursor: "pointer",
-                      fontFamily: "monospace", color: "#555",
+                      border: "1px solid var(--border)", borderRadius: 3,
+                      background: "var(--secondary)", cursor: "pointer",
+                      fontFamily: "monospace", color: "var(--muted-foreground)",
                     }}
                   >
                     {logExpanded ? "▼" : "▶"} 処理ログ ({runLog.length}行)
@@ -2187,7 +2187,7 @@ Notes:
                 )}
               </div>
               {/* Font size toggle */}
-              <div style={{ display: "flex", gap: 2, border: "1px solid #ccc", borderRadius: 4, overflow: "hidden" }}>
+              <div style={{ display: "flex", gap: 2, border: "1px solid var(--border-strong)", borderRadius: 4, overflow: "hidden" }}>
                 {([11, 13, 15] as const).map(size => (
                   <button
                     key={size}
@@ -2195,8 +2195,8 @@ Notes:
                     style={{
                       fontSize: 11, height: 24, padding: "0 8px",
                       border: "none", borderRadius: 0,
-                      background: viewerFontSize === size ? "#1b5e20" : "#f5f5f5",
-                      color: viewerFontSize === size ? "#fff" : "#555",
+                      background: viewerFontSize === size ? "var(--success-text)" : "var(--surface-subtle)",
+                      color: viewerFontSize === size ? "var(--background)" : "var(--muted-foreground)",
                       cursor: "pointer", fontWeight: viewerFontSize === size ? 600 : 400,
                     }}
                   >
@@ -2248,7 +2248,7 @@ Notes:
             {runLog.length > 0 && logExpanded && (
               <div style={{
                 marginBottom: 8, padding: "6px 10px",
-                background: "#1e1e1e", color: "#0f0",
+                background: "var(--code-bg)", color: "var(--success)",
                 fontFamily: "monospace", fontSize: "10px",
                 borderRadius: 4, maxHeight: 200, overflowY: "auto",
                 lineHeight: 1.4, whiteSpace: "pre-wrap", wordBreak: "break-all",
@@ -2260,18 +2260,18 @@ Notes:
             {/* Summary row — EN then JA in the same card */}
             <div style={{ marginBottom: 12 }}>
               <div style={{
-                background: "#f5f5f5", padding: "10px 14px", borderRadius: 6,
+                background: "var(--surface-subtle)", padding: "10px 14px", borderRadius: 6,
                 fontSize: "13px", lineHeight: 1.6, whiteSpace: "pre-wrap", marginBottom: hasTranslation ? 6 : 0
               }}>
-                <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>EN</div>
+                <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>EN</div>
                 {viewerData.summary}
               </div>
               {hasTranslation && (
                 <div style={{
-                  background: "#fef9e7", padding: "10px 14px", borderRadius: 6,
+                  background: "var(--warning-soft)", padding: "10px 14px", borderRadius: 6,
                   fontSize: "13px", lineHeight: 1.6, whiteSpace: "pre-wrap"
                 }}>
-                  <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>日本語</div>
+                  <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>日本語</div>
                   {translationData.summary_ja || "(翻訳なし)"}
                 </div>
               )}
@@ -2300,7 +2300,7 @@ Notes:
                 };
                 return (
                   <>
-                    <span style={{ fontSize: "11px", color: "#888" }}>（選択中: {selectedCount}件）</span>
+                    <span style={{ fontSize: "11px", color: "var(--subtle-foreground)" }}>（選択中: {selectedCount}件）</span>
                     <button
                       onClick={toggleAll}
                       style={{ fontSize: "11px", height: "20px", padding: "0 6px" }}
@@ -2312,7 +2312,7 @@ Notes:
               })()}
             </div>
             {viewerData.findings.length === 0 && (
-              <div style={{ color: "#888", padding: "12px 0" }}>指摘事項はありません。</div>
+              <div style={{ color: "var(--subtle-foreground)", padding: "12px 0" }}>指摘事項はありません。</div>
             )}
             {viewerData.findings.map((f, i) => renderFindingCard(f, i, translationData,
               viewerData.source === "merged" ? "統合結果" : slotDisplayName(viewerData.source)
@@ -2320,7 +2320,7 @@ Notes:
           </div>
         )}
         {!viewerLoading && !viewerError && !viewerData && (
-          <div style={{ color: "#aaa", padding: 20, textAlign: "center" }}>
+          <div style={{ color: "var(--disabled-foreground)", padding: 20, textAlign: "center" }}>
             チェック完了後にブロックをクリックして結果を表示してください
           </div>
         )}
@@ -2361,14 +2361,14 @@ Notes:
               {noveltyReviewJournalFitDone && noveltyReviewUniversalDone && noveltyReviewJournalTierDone ? (
                 <span className="status-chip ok">完了</span>
               ) : (
-                <span className="status-chip" style={{ color: "#aaa", borderColor: "#ccc" }}>未完了</span>
+                <span className="status-chip" style={{ color: "var(--disabled-foreground)", borderColor: "var(--border-strong)" }}>未完了</span>
               )}
             </div>
             {showDetail.novelty && (
               <div style={{
                 marginTop: 6, padding: "8px 10px",
-                background: "#f9f9fb", borderRadius: 6,
-                border: "1px solid #e8e8ec",
+                background: "var(--surface-elevated)", borderRadius: 6,
+                border: "1px solid var(--secondary)",
               }}>
                 {!noveltyAssessDone && (
                   <div className="disabled-reason">
@@ -2383,7 +2383,7 @@ Notes:
                       style={{
                         fontSize: "10px", height: "20px", padding: "0 8px",
                         background: "none", border: "none",
-                        color: "#888", cursor: "pointer",
+                        color: "var(--subtle-foreground)", cursor: "pointer",
                         display: "flex", alignItems: "center", gap: 4,
                         alignSelf: "flex-start",
                       }}
@@ -2394,7 +2394,7 @@ Notes:
                     {showIndividualNovelty && (
                       <>
                         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>ジャーナル適合</span>
+                          <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>ジャーナル適合</span>
                           <button
                             onClick={() => onNoveltyReviewJournalFit("summary")}
                             disabled={noveltyReviewJournalFitRunning}
@@ -2406,7 +2406,7 @@ Notes:
                           {noveltyReviewJournalFitDone && <span className="status-chip ok">完了</span>}
                         </div>
                         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>テーマ新規性</span>
+                          <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>テーマ新規性</span>
                           <button
                             onClick={() => onNoveltyReviewUniversal("summary")}
                             disabled={noveltyReviewUniversalRunning}
@@ -2418,7 +2418,7 @@ Notes:
                           {noveltyReviewUniversalDone && <span className="status-chip ok">完了</span>}
                         </div>
                         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <span style={{ fontSize: "12px", minWidth: 64, color: "#555" }}>適正雑誌</span>
+                          <span style={{ fontSize: "12px", minWidth: 64, color: "var(--muted-foreground)" }}>適正雑誌</span>
                           <button
                             onClick={() => onNoveltyReviewJournalTier("summary")}
                             disabled={noveltyReviewJournalTierRunning}
@@ -2434,12 +2434,12 @@ Notes:
                     {/* ── 適正雑誌検索 (grouped: external recommended + internal option) ── */}
                     {noveltyReviewJournalTierDone && (
                       <div style={{
-                        marginTop: 10, border: "1px solid #1b5e20", borderRadius: 6,
+                        marginTop: 10, border: "1px solid var(--success-text)", borderRadius: 6,
                         overflow: "hidden",
                       }}>
                         {/* Group header */}
                         <div style={{
-                          background: "#1b5e20", color: "#fff",
+                          background: "var(--success-text)", color: "var(--background)",
                           padding: "5px 10px", fontSize: 12, fontWeight: 600,
                         }}>
                           適正雑誌検索
@@ -2448,11 +2448,11 @@ Notes:
                           {/* ── Method 1: External AI (recommended) ── */}
                           {/* Row 1: label + status */}
                           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                            <span style={{ fontSize: "11px", minWidth: 56, color: "#555" }}>外部AI</span>
+                            <span style={{ fontSize: "11px", minWidth: 56, color: "var(--muted-foreground)" }}>外部AI</span>
                             {journalFindMergeRunning && <span className="status-chip running">解析中...</span>}
                             {journalFindMergeDone && !journalFindMergeRunning && <span className="status-chip ok">完了</span>}
                             {(!journalSearchPromptDone || !journalSearchPromptContent) && (
-                              <span style={{ fontSize: "10px", color: "#999" }}>プロンプト生成中...</span>
+                              <span style={{ fontSize: "10px", color: "var(--subtle-foreground)" }}>プロンプト生成中...</span>
                             )}
                           </div>
                           {/* Row 2: action buttons */}
@@ -2474,8 +2474,8 @@ Notes:
                                 onClick={() => setShowPromptDetail(true)}
                                 style={{
                                   fontSize: "11px", height: "22px", padding: "0 10px",
-                                  background: "#fff", color: "#666",
-                                  border: "1px solid #ccc", borderRadius: 3, cursor: "pointer",
+                                  background: "var(--background)", color: "var(--muted-foreground)",
+                                  border: "1px solid var(--border-strong)", borderRadius: 3, cursor: "pointer",
                                 }}
                               >
                                 詳細
@@ -2485,8 +2485,8 @@ Notes:
 
                           {/* Recommendation note — below external AI row */}
                           <div style={{
-                            fontSize: "10px", color: "#666", marginTop: 6,
-                            lineHeight: 1.4, background: "#f9fbe7", padding: "3px 6px",
+                            fontSize: "10px", color: "var(--muted-foreground)", marginTop: 6,
+                            lineHeight: 1.4, background: "var(--success-soft)", padding: "3px 6px",
                             borderRadius: 3,
                           }}>
                             ※ 現在はChatGPTのサーチモード、Gemini Deep Research、Perplexityなどによる取得を推奨します
@@ -2494,14 +2494,14 @@ Notes:
 
                           {/* ── Internal method toggle ── */}
                           <div style={{
-                            marginTop: 6, borderTop: "1px dashed #ccc", paddingTop: 4,
+                            marginTop: 6, borderTop: "1px dashed var(--border-strong)", paddingTop: 4,
                           }}>
                             <button
                               onClick={() => setShowInternalMethod(!showInternalMethod)}
                               style={{
                                 fontSize: "10px", height: "20px", padding: "0 8px",
                                 background: "none", border: "none",
-                                color: "#888", cursor: "pointer",
+                                color: "var(--subtle-foreground)", cursor: "pointer",
                                 display: "flex", alignItems: "center", gap: 4,
                               }}
                             >
@@ -2510,7 +2510,7 @@ Notes:
 
                             {showInternalMethod && (
                               <div style={{ marginTop: 4, display: "flex", gap: 6, alignItems: "center" }}>
-                                <span style={{ fontSize: "11px", minWidth: 56, color: "#555" }}>内部API</span>
+                                <span style={{ fontSize: "11px", minWidth: 56, color: "var(--muted-foreground)" }}>内部API</span>
                                 <button
                                   onClick={onFindJournals}
                                   disabled={journalFindRunning}
@@ -2532,19 +2532,19 @@ Notes:
                     {/* ── 新規性達成度 ── */}
                     {noveltyReviewJournalTierDone && journalFindMergeDone && (
                       <div style={{
-                        marginTop: 10, border: "1px solid #e65100", borderRadius: 6,
+                        marginTop: 10, border: "1px solid var(--warning-hover)", borderRadius: 6,
                         overflow: "hidden",
                       }}>
                         <div style={{
-                          background: "#e65100", color: "#fff",
+                          background: "var(--warning-hover)", color: "var(--background)",
                           padding: "5px 10px", fontSize: 12, fontWeight: 600,
                         }}>
                           新規性達成度
                         </div>
                         <div style={{ padding: "8px 10px" }}>
                           <div style={{
-                            fontSize: "10px", color: "#666", marginBottom: 6,
-                            lineHeight: 1.4, background: "#f9fbe7",
+                            fontSize: "10px", color: "var(--muted-foreground)", marginBottom: 6,
+                            lineHeight: 1.4, background: "var(--success-soft)",
                             padding: "3px 6px", borderRadius: 3,
                           }}>
                             ※ 表現・方法・統計・論理・主張の各チェックで指摘された問題点を元に、
@@ -2577,15 +2577,15 @@ Notes:
                     {showPromptDetail && journalSearchPromptContent && (
                       <div style={{
                         position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-                        background: "rgba(0,0,0,0.45)", zIndex: 9999,
+                        background: "var(--surface-overlay-strong)", zIndex: 9999,
                         display: "flex", alignItems: "center", justifyContent: "center",
                       }}
                         onClick={(e) => { if (e.target === e.currentTarget) setShowPromptDetail(false); }}
                       >
                         <div style={{
-                          background: "#fff", borderRadius: 8, padding: 20,
+                          background: "var(--background)", borderRadius: 8, padding: 20,
                           width: 640, maxHeight: "80vh", overflowY: "auto",
-                          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+                          boxShadow: "0 8px 32px var(--shadow-color)",
                         }}>
                           <div style={{
                             fontSize: 14, fontWeight: 600, marginBottom: 12,
@@ -2596,7 +2596,7 @@ Notes:
                               onClick={() => setShowPromptDetail(false)}
                               style={{
                                 background: "none", border: "none", fontSize: 18,
-                                cursor: "pointer", color: "#888", lineHeight: 1,
+                                cursor: "pointer", color: "var(--subtle-foreground)", lineHeight: 1,
                               }}
                             >
                               ✕
@@ -2608,8 +2608,8 @@ Notes:
                             style={{
                               width: "100%", height: 360, fontSize: "11px",
                               fontFamily: "monospace", resize: "vertical",
-                              border: "1px solid #ccc", borderRadius: 4,
-                              padding: 8, background: "#fafafa", boxSizing: "border-box",
+                              border: "1px solid var(--border-strong)", borderRadius: 4,
+                              padding: 8, background: "var(--surface-toolbar)", boxSizing: "border-box",
                             }}
                           />
                           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 12 }}>
@@ -2617,7 +2617,7 @@ Notes:
                               onClick={() => navigator.clipboard.writeText(journalSearchPromptContent)}
                               style={{
                                 fontSize: "12px", height: "28px", padding: "0 14px",
-                                background: "#f5f5f5", border: "1px solid #ccc",
+                                background: "var(--surface-subtle)", border: "1px solid var(--border-strong)",
                                 borderRadius: 4, cursor: "pointer",
                               }}
                             >
@@ -2627,7 +2627,7 @@ Notes:
                               onClick={() => setShowPromptDetail(false)}
                               style={{
                                 fontSize: "12px", height: "28px", padding: "0 14px",
-                                background: "#1b5e20", color: "#fff",
+                                background: "var(--success-text)", color: "var(--background)",
                                 border: "none", borderRadius: 4, cursor: "pointer",
                               }}
                             >
@@ -2642,15 +2642,15 @@ Notes:
                     {showPasteWindow && (
                       <div style={{
                         position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-                        background: "rgba(0,0,0,0.45)", zIndex: 9999,
+                        background: "var(--surface-overlay-strong)", zIndex: 9999,
                         display: "flex", alignItems: "center", justifyContent: "center",
                       }}
                         onClick={(e) => { if (e.target === e.currentTarget) setShowPasteWindow(false); }}
                       >
                         <div style={{
-                          background: "#fff", borderRadius: 8, padding: 20,
+                          background: "var(--background)", borderRadius: 8, padding: 20,
                           width: 560, maxHeight: "80vh", overflowY: "auto",
-                          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+                          boxShadow: "0 8px 32px var(--shadow-color)",
                         }}>
                           <div style={{
                             fontSize: 14, fontWeight: 600, marginBottom: 12,
@@ -2661,15 +2661,15 @@ Notes:
                               onClick={() => setShowPasteWindow(false)}
                               style={{
                                 background: "none", border: "none", fontSize: 18,
-                                cursor: "pointer", color: "#888", lineHeight: 1,
+                                cursor: "pointer", color: "var(--subtle-foreground)", lineHeight: 1,
                               }}
                             >
                               ✕
                             </button>
                           </div>
 
-                          <div style={{ fontSize: "11px", color: "#555", marginBottom: 2 }}>
-                            外部AI Aの結果 <span style={{ color: "#c00" }}>*</span>
+                          <div style={{ fontSize: "11px", color: "var(--muted-foreground)", marginBottom: 2 }}>
+                            外部AI Aの結果 <span style={{ color: "var(--destructive)" }}>*</span>
                           </div>
                           <textarea
                             value={journalSearchExternalResultA}
@@ -2678,13 +2678,13 @@ Notes:
                             style={{
                               width: "100%", height: 160, fontSize: "11px",
                               fontFamily: "monospace", resize: "vertical",
-                              border: "1px solid #ccc", borderRadius: 4,
+                              border: "1px solid var(--border-strong)", borderRadius: 4,
                               padding: 6, marginBottom: 8, boxSizing: "border-box",
                             }}
                           />
 
-                          <div style={{ fontSize: "11px", color: "#555", marginBottom: 2 }}>
-                            外部AI Bの結果 <span style={{ color: "#999" }}>(任意 — 別のAIの結果があれば統合)</span>
+                          <div style={{ fontSize: "11px", color: "var(--muted-foreground)", marginBottom: 2 }}>
+                            外部AI Bの結果 <span style={{ color: "var(--subtle-foreground)" }}>(任意 — 別のAIの結果があれば統合)</span>
                           </div>
                           <textarea
                             value={journalSearchExternalResultB}
@@ -2693,7 +2693,7 @@ Notes:
                             style={{
                               width: "100%", height: 120, fontSize: "11px",
                               fontFamily: "monospace", resize: "vertical",
-                              border: "1px solid #ccc", borderRadius: 4,
+                              border: "1px solid var(--border-strong)", borderRadius: 4,
                               padding: 6, marginBottom: 12, boxSizing: "border-box",
                             }}
                           />
@@ -2703,7 +2703,7 @@ Notes:
                               onClick={() => setShowPasteWindow(false)}
                               style={{
                                 fontSize: "12px", height: "28px", padding: "0 14px",
-                                background: "#f5f5f5", border: "1px solid #ccc",
+                                background: "var(--surface-subtle)", border: "1px solid var(--border-strong)",
                                 borderRadius: 4, cursor: "pointer",
                               }}
                             >
@@ -2714,7 +2714,7 @@ Notes:
                               disabled={journalFindMergeRunning || (!journalSearchExternalResultA.trim() && !journalSearchExternalResultB.trim())}
                               style={{
                                 fontSize: "12px", height: "28px", padding: "0 14px",
-                                background: "#1b5e20", color: "#fff",
+                                background: "var(--success-text)", color: "var(--background)",
                                 border: "none", borderRadius: 4, cursor: "pointer",
                               }}
                             >
@@ -2794,14 +2794,14 @@ Notes:
               {showDetail.figure_table ? "▾" : "▸"} 図表
             </h2>
             {renderCheckSection("figure_table", "図表", figureTableCheckResults, onFigureTableCheck, onBatchFigureTable, figureTableMergeDone, figureTableMergeRunning, onMergeFigureTable, onClearCheck, (
-              <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #e0e0e6" }}>
-                <div style={{ fontSize: "11px", color: "#666", marginBottom: 4 }}>
+              <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+                <div style={{ fontSize: "11px", color: "var(--muted-foreground)", marginBottom: 4 }}>
                   補足ファイル（図表のPDF・画像等）— 添付すると図表キャプション・ラベルの評価精度が向上します
                 </div>
                 {supplementalFiles.length > 0 && (
                   <div style={{ marginBottom: 4 }}>
                     {supplementalFiles.map((f, i) => (
-                      <div key={i} style={{ fontSize: "11px", color: "#444", padding: "2px 0" }}>
+                      <div key={i} style={{ fontSize: "11px", color: "var(--foreground)", padding: "2px 0" }}>
                         📎 {f.filename} ({(f.size_bytes / 1024).toFixed(1)} KB)
                       </div>
                     ))}
@@ -2851,16 +2851,16 @@ Notes:
           </div>
 
           {/* ── 設定：解決策プロンプト編集（グローバル設定）── */}
-          <div style={{ marginTop: 12, borderTop: "1px solid #e0e0e0", paddingTop: 10 }}>
-            <div style={{ fontSize: "10px", color: "#999", marginBottom: 4, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>設定</div>
+          <div style={{ marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 10 }}>
+            <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>設定</div>
             <button
               onClick={() => { setSolutionPromptDraft(solutionGlobalPrompt); setShowGlobalPromptEditor(true); }}
               style={{
                 fontSize: "12px", padding: "4px 10px",
-                background: "#f5f5f5",
-                border: "1px solid #ccc",
+                background: "var(--surface-subtle)",
+                border: "1px solid var(--border-strong)",
                 borderRadius: 4, cursor: "pointer",
-                color: "#555",
+                color: "var(--muted-foreground)",
                 fontWeight: 500, width: "100%", textAlign: "left",
               }}
             >
@@ -2877,20 +2877,20 @@ Notes:
       {showGlobalPromptEditor && (
         <div
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)",
+            position: "fixed", inset: 0, background: "var(--surface-overlay)",
             zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center",
           }}
           onClick={(e) => { if (e.target === e.currentTarget) setShowGlobalPromptEditor(false); }}
         >
           <div style={{
-            background: "#fff", borderRadius: 8, padding: "20px 24px",
+            background: "var(--background)", borderRadius: 8, padding: "20px 24px",
             width: "90vw", maxWidth: 700, maxHeight: "85vh",
             display: "flex", flexDirection: "column",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.24)",
+            boxShadow: "0 8px 32px var(--shadow-color)",
           }}>
             <h3 style={{ margin: 0, fontSize: 16, marginBottom: 12 }}>解決策プロンプト編集</h3>
 
-            <label style={{ fontSize: "12px", fontWeight: 600, color: "#555", display: "block", marginBottom: 4 }}>
+            <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 4 }}>
               デフォルトプロンプト（全指摘に共通）
             </label>
             <textarea
@@ -2899,7 +2899,7 @@ Notes:
               rows={6}
               style={{
                 width: "100%", fontSize: "12px", padding: "8px 10px",
-                border: "1px solid #ccc", borderRadius: 4, resize: "vertical",
+                border: "1px solid var(--border-strong)", borderRadius: 4, resize: "vertical",
                 fontFamily: "inherit", boxSizing: "border-box",
                 lineHeight: 1.5,
               }}
@@ -2910,8 +2910,8 @@ Notes:
                 onClick={() => setShowGlobalPromptEditor(false)}
                 style={{
                   fontSize: "13px", padding: "6px 20px",
-                  background: "#f5f5f5", border: "1px solid #ccc", borderRadius: 4,
-                  color: "#555", cursor: "pointer", fontWeight: 500,
+                  background: "var(--surface-subtle)", border: "1px solid var(--border-strong)", borderRadius: 4,
+                  color: "var(--muted-foreground)", cursor: "pointer", fontWeight: 500,
                 }}
               >
                 キャンセル
@@ -2920,8 +2920,8 @@ Notes:
                 onClick={() => { setSolutionGlobalPrompt(solutionPromptDraft); setShowGlobalPromptEditor(false); }}
                 style={{
                   fontSize: "13px", padding: "6px 20px",
-                  background: "#1b5e20", border: "none", borderRadius: 4,
-                  color: "#fff", cursor: "pointer", fontWeight: 600,
+                  background: "var(--success-text)", border: "none", borderRadius: 4,
+                  color: "var(--background)", cursor: "pointer", fontWeight: 600,
                 }}
               >
                 保存
@@ -2935,19 +2935,19 @@ Notes:
       {externalCheckModal && (
         <div
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)",
+            position: "fixed", inset: 0, background: "var(--surface-overlay)",
             zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center",
           }}
           onClick={(e) => { if (e.target === e.currentTarget) { setExternalCheckModal(null); } }}
         >
           <div style={{
-            background: "#fff", borderRadius: 8, padding: 20, width: 700, maxHeight: "90vh",
-            boxShadow: "0 4px 24px rgba(0,0,0,0.18)", display: "flex", flexDirection: "column",
+            background: "var(--background)", borderRadius: 8, padding: 20, width: 700, maxHeight: "90vh",
+            boxShadow: "0 4px 24px var(--shadow-color)", display: "flex", flexDirection: "column",
           }}>
             <h3 style={{ margin: "0 0 8px 0" }}>
               外部評価結果を入力 — {externalCheckModal === "structure" ? "構成" : externalCheckModal === "expression" ? "表現" : externalCheckModal === "methods_stats" ? "方法・統計" : externalCheckModal === "logic_argument" ? "論理・主張" : "図表"}
             </h3>
-            <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "#888" }}>
+            <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "var(--subtle-foreground)" }}>
               外部評価AIにプロンプトを貼り付け、返ってきたJSONをそのまま下に貼り付けてください。
             </p>
             <textarea
@@ -2956,12 +2956,12 @@ Notes:
               placeholder={`{"verdicts": [{"comment_id": "...", "verdict": "agree", "reasoning": "..."}]}`}
               style={{
                 width: "100%", height: 300, fontSize: "12px", fontFamily: "monospace",
-                padding: "8px 10px", border: "1px solid #ccc", borderRadius: 4, resize: "vertical",
+                padding: "8px 10px", border: "1px solid var(--border-strong)", borderRadius: 4, resize: "vertical",
                 boxSizing: "border-box",
               }}
             />
             {externalCheckSaveError && (
-              <div style={{ color: "#c00", fontSize: "12px", marginTop: 6 }}>{externalCheckSaveError}</div>
+              <div style={{ color: "var(--destructive)", fontSize: "12px", marginTop: 6 }}>{externalCheckSaveError}</div>
             )}
             <div style={{ display: "flex", gap: 8, marginTop: 10, justifyContent: "flex-end" }}>
               <button

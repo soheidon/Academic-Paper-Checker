@@ -1,0 +1,128 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Academic Paper Checker — Mist Light Theme Design Tokens
+   Based on shadcn/ui Mist (Light) + restrained blue accent + small radius.
+   Pure CSS custom properties — zero extra runtime dependencies.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Core shadcn/ui Mist Light surfaces & text ──────────────────────── */
+  --background: #ffffff;
+  --foreground: #182125;
+
+  --card: #ffffff;
+  --card-foreground: #182125;
+  --popover: #ffffff;
+  --popover-foreground: #182125;
+
+  --sidebar: #f2f6f7;
+  --sidebar-foreground: #182125;
+  --sidebar-border: #d9e2e5;
+  --sidebar-accent: #e4eff7;
+  --sidebar-accent-foreground: #182125;
+
+  --surface-toolbar: #f5f8f9;
+  --surface-subtle: #f5f8f9;
+  --surface-elevated: #f9fbfc;
+  --surface-hover: #e4ecee;
+  --surface-selected: #e4eff7;
+  --surface-overlay: rgba(24, 33, 37, 0.42);
+  --surface-overlay-strong: rgba(24, 33, 37, 0.55);
+
+  --secondary: #e4ecee;
+  --secondary-foreground: #182125;
+  --muted: #e4ecee;
+  --muted-foreground: #4f636b;   /* >= 5.5:1 on #FFFFFF and #F2F6F7 */
+  --subtle-foreground: #61767e;  /* Mist reference secondary text */
+  --disabled-foreground: #8fa0a7;
+
+  /* ── Borders & focus ────────────────────────────────────────────────── */
+  --border: #d9e2e5;
+  --border-strong: #bfcdd2;
+  --input: #d9e2e5;
+  --ring: #3174ad;
+  --focus-ring-soft: rgba(49, 116, 173, 0.18);
+
+  /* ── Primary accent (restrained Mist blue) ──────────────────────────── */
+  --primary: #3174ad;
+  --primary-hover: #286191;
+  --primary-active: #204f77;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e4eff7;
+  --primary-soft-strong: #cde1f0;
+  --primary-border: #a7c7e2;
+  --primary-text: #225886;
+
+  /* ── Accent alias ───────────────────────────────────────────────────── */
+  --accent: #e4eff7;
+  --accent-foreground: #182125;
+
+  /* ── Semantic status colors ─────────────────────────────────────────── */
+  --success: #27845f;
+  --success-hover: #1f6c4d;
+  --success-foreground: #ffffff;
+  --success-soft: #eaf5ef;
+  --success-soft-strong: #d5ebdf;
+  --success-border: #a8d5be;
+  --success-text: #1c6145;
+
+  --warning: #b7791f;
+  --warning-hover: #976216;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fdf6e7;
+  --warning-soft-strong: #f8e8c3;
+  --warning-border: #e5c47a;
+  --warning-text: #7d5111;
+
+  --destructive: #c94040;
+  --destructive-hover: #a83333;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fceeee;
+  --destructive-soft-strong: #f6d5d5;
+  --destructive-border: #e6aaaa;
+  --destructive-text: #992e2e;
+
+  --info: #3174ad;
+  --info-soft: #edf4f9;
+  --info-border: #b8d1e5;
+  --info-text: #225886;
+
+  --purple: #6b4fa1;
+  --purple-soft: #f2eef8;
+  --purple-border: #cfc2e6;
+
+  --teal: #1d7a7a;
+  --teal-soft: #e9f4f4;
+  --teal-border: #b2d6d6;
+
+  --white-overlay-15: rgba(255, 255, 255, 0.15);
+  --white-overlay-25: rgba(255, 255, 255, 0.25);
+  --white-overlay-30: rgba(255, 255, 255, 0.30);
+  --white-overlay-40: rgba(255, 255, 255, 0.40);
+  --code-bg: #1e292e;
+  --code-fg: #eaf2f5;
+
+  /* ── Radius (Small: 4–6px) ──────────────────────────────────────────── */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ── Spacing (4px base grid) ────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  /* ── Shadows (minimal desktop elevation) ────────────────────────────── */
+  --shadow-color: rgba(24, 33, 37, 0.14);
+  --shadow-xs: 0 1px 2px rgba(24, 33, 37, 0.05);
+  --shadow-sm: 0 2px 6px rgba(24, 33, 37, 0.08);
+  --shadow-md: 0 6px 18px rgba(24, 33, 37, 0.12);
+
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  --font-sans: "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+}

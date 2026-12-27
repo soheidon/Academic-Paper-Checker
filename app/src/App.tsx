@@ -6293,11 +6293,11 @@ function App() {
   }, [finalMergeDone]);
 
   const logLineStyle = (entry: LogEntry): React.CSSProperties => {
-    let color = "#555";
+    let color = "var(--muted-foreground)";
     if (entry.event === "done" || entry.event === "healthcheck" || entry.status === "ok")
-      color = "#107c10";
-    else if (entry.event === "error") color = "#c42b1c";
-    else if (entry.event === "progress") color = "#ca5010";
+      color = "var(--success)";
+    else if (entry.event === "error") color = "var(--destructive)";
+    else if (entry.event === "progress") color = "var(--warning-hover)";
     return { color, margin: 0, fontSize: "12px", fontFamily: "monospace" };
   };
 
@@ -6809,9 +6809,9 @@ function App() {
               onMouseDown={onLogDragStart}
               style={{
                 height: 6, cursor: "ns-resize",
-                background: "#e0e0e0",
-                borderTop: "1px solid #ccc",
-                borderBottom: "1px solid #ccc",
+                background: "var(--border)",
+                borderTop: "1px solid var(--border-strong)",
+                borderBottom: "1px solid var(--border-strong)",
                 flexShrink: 0,
               }}
               title="ドラッグで高さを変更"

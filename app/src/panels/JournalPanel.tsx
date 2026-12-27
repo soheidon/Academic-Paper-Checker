@@ -1033,18 +1033,18 @@ function JournalAcquisitionModal({
   /* ── Styles ── */
   const overlayStyle: React.CSSProperties = {
     position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-    background: "rgba(0,0,0,0.35)", zIndex: 1000,
+    background: "var(--surface-overlay)", zIndex: 1000,
     display: "flex", alignItems: "center", justifyContent: "center",
   };
   const modalStyle: React.CSSProperties = {
-    background: "#fff", borderRadius: 8, padding: 20,
+    background: "var(--background)", borderRadius: 8, padding: 20,
     width: 700, maxHeight: "85vh", overflowY: "auto",
-    boxShadow: "0 4px 24px rgba(0,0,0,0.2)",
+    boxShadow: "0 4px 24px var(--shadow-color)",
   };
   const tabBtnBase: React.CSSProperties = {
     padding: "6px 14px",
-    border: "1px solid #ccc",
-    background: "#f0f0f0",
+    border: "1px solid var(--border-strong)",
+    background: "var(--secondary)",
     cursor: "pointer",
     fontSize: 12,
     fontWeight: 600,
@@ -1052,10 +1052,10 @@ function JournalAcquisitionModal({
     marginRight: 2,
   };
   const cardStyle: React.CSSProperties = {
-    border: "1px solid #e0e0e0",
+    border: "1px solid var(--border)",
     borderRadius: 6,
     padding: 14,
-    background: "#fafafa",
+    background: "var(--surface-toolbar)",
     marginBottom: 10,
   };
   const txtStyle: React.CSSProperties = {
@@ -1076,25 +1076,25 @@ function JournalAcquisitionModal({
         {/* Tab switcher */}
         <div style={{ display: "flex", marginBottom: 0 }}>
           <button
-            style={{ ...tabBtnBase, background: activeTab === "api" ? "#fff" : "#f0f0f0", borderBottom: activeTab === "api" ? "2px solid #0078d4" : "1px solid #ccc", color: activeTab === "api" ? "#0078d4" : "#555" }}
+            style={{ ...tabBtnBase, background: activeTab === "api" ? "var(--background)" : "var(--secondary)", borderBottom: activeTab === "api" ? "2px solid var(--primary)" : "1px solid var(--border-strong)", color: activeTab === "api" ? "var(--primary)" : "var(--muted-foreground)" }}
             onClick={() => setActiveTab("api")}
           >
             APIで取得
           </button>
           <button
-            style={{ ...tabBtnBase, background: activeTab === "external" ? "#fff" : "#f0f0f0", borderBottom: activeTab === "external" ? "2px solid #0078d4" : "1px solid #ccc", color: activeTab === "external" ? "#0078d4" : "#555" }}
+            style={{ ...tabBtnBase, background: activeTab === "external" ? "var(--background)" : "var(--secondary)", borderBottom: activeTab === "external" ? "2px solid var(--primary)" : "1px solid var(--border-strong)", color: activeTab === "external" ? "var(--primary)" : "var(--muted-foreground)" }}
             onClick={() => setActiveTab("external")}
           >
             外部AI用プロンプトで作成
           </button>
-          <div style={{ flex: 1, borderBottom: "1px solid #ccc" }} />
+          <div style={{ flex: 1, borderBottom: "1px solid var(--border-strong)" }} />
         </div>
 
-        <div style={{ border: "1px solid #ccc", borderTop: "none", borderRadius: "0 0 6px 6px", padding: 14, background: "#fff" }}>
+        <div style={{ border: "1px solid var(--border-strong)", borderTop: "none", borderRadius: "0 0 6px 6px", padding: 14, background: "var(--background)" }}>
           {/* ── API tab ──────────────────────────────────────────────── */}
           {activeTab === "api" && (
             <div>
-              <p style={{ fontSize: 11, color: "#888", margin: "0 0 12px 0", lineHeight: 1.5 }}>
+              <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 12px 0", lineHeight: 1.5 }}>
                 設定済みのPro/reasoningモデルを使って、投稿先ジャーナルの投稿規定・引用形式・査読方針を取得します。
               </p>
 
@@ -1102,7 +1102,7 @@ function JournalAcquisitionModal({
                 <>
                   <div style={cardStyle}>
                     <div style={{ marginBottom: 8 }}>
-                      <label style={{ fontSize: 11, fontWeight: 600, color: "#555" }}>使用するLLMスロット</label>
+                      <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)" }}>使用するLLMスロット</label>
                       <select
                         value={apiSlot}
                         onChange={(e) => setApiSlot(e.target.value)}
@@ -1119,8 +1119,8 @@ function JournalAcquisitionModal({
 
                     {selectedSlot && (
                       <div style={{ marginBottom: 8 }}>
-                        <label style={{ fontSize: 11, fontWeight: 600, color: "#555" }}>使用モデル名</label>
-                        <div style={{ fontSize: 11, marginTop: 2, padding: "3px 8px", background: "#e8f5e9", borderRadius: 3, color: "#107c10" }}>
+                        <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)" }}>使用モデル名</label>
+                        <div style={{ fontSize: 11, marginTop: 2, padding: "3px 8px", background: "var(--success-soft)", borderRadius: 3, color: "var(--success)" }}>
                           {selectedSlot.proModel}
                         </div>
                       </div>
@@ -1144,7 +1144,7 @@ function JournalAcquisitionModal({
                   {/* LLM preview */}
                   {journalLlmPreview && (
                     <div style={cardStyle}>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "#107c10", marginBottom: 8 }}>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--success)", marginBottom: 8 }}>
                         取得結果プレビュー
                       </div>
                       <JournalPreviewTable profile={journalLlmPreview} />
@@ -1152,7 +1152,7 @@ function JournalAcquisitionModal({
                   )}
                 </>
               ) : (
-                <div style={{ fontSize: 11, color: "#999", padding: 12 }}>
+                <div style={{ fontSize: 11, color: "var(--subtle-foreground)", padding: 12 }}>
                   Pro/reasoningモデルが設定されているLLMスロットがありません。「設定」タブでProモデルを設定してください。
                 </div>
               )}
@@ -1162,7 +1162,7 @@ function JournalAcquisitionModal({
           {/* ── External AI tab ──────────────────────────────────────── */}
           {activeTab === "external" && (
             <div>
-              <p style={{ fontSize: 11, color: "#888", margin: "0 0 12px 0", lineHeight: 1.5 }}>
+              <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "0 0 12px 0", lineHeight: 1.5 }}>
                 ChatGPT、GeminiなどWeb検索可能なAIにプロンプトを貼り付け、取得したJSONをここに貼り付けてください。
               </p>
 
@@ -1180,14 +1180,14 @@ function JournalAcquisitionModal({
                 </div>
                 {extPrompt ? (
                   <pre style={{
-                    background: "#f5f5f5", border: "1px solid #ddd", borderRadius: 4,
+                    background: "var(--surface-subtle)", border: "1px solid var(--border)", borderRadius: 4,
                     padding: 10, fontSize: 10, maxHeight: 200, overflowY: "auto",
                     whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0,
                   }}>
                     {extPrompt}
                   </pre>
                 ) : (
-                  <p style={{ fontSize: 11, color: "#bbb", margin: 0 }}>
+                  <p style={{ fontSize: 11, color: "var(--border-strong)", margin: 0 }}>
                     プロンプト作成ボタンを押すと、ここに表示されます。
                   </p>
                 )}
@@ -1195,7 +1195,7 @@ function JournalAcquisitionModal({
 
               {/* Paste area */}
               <div style={{ marginBottom: 12 }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "#555", display: "block", marginBottom: 2 }}>
+                <label style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)", display: "block", marginBottom: 2 }}>
                   外部AI結果を貼り付け
                 </label>
                 <textarea
@@ -1210,7 +1210,7 @@ function JournalAcquisitionModal({
                   </button>
                   <button onClick={clearExternal} style={{ fontSize: 10 }}>クリア</button>
                   {extError && (
-                    <span style={{ fontSize: 10, color: "#c42b1c", whiteSpace: "pre-wrap", flex: 1 }}>
+                    <span style={{ fontSize: 10, color: "var(--destructive)", whiteSpace: "pre-wrap", flex: 1 }}>
                       {extError}
                     </span>
                   )}
@@ -1220,14 +1220,14 @@ function JournalAcquisitionModal({
               {/* External preview */}
               {extPreview && (
                 <div style={cardStyle}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: "#107c10", marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: "var(--success)", marginBottom: 8 }}>
                     取り込み前プレビュー
                   </div>
                   {extWarnings.length > 0 && (
-                    <div style={{ marginBottom: 8, padding: 6, background: "#fff8e1", borderRadius: 4, border: "1px solid #ffe082" }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: "#e65100", marginBottom: 4 }}>⚠ 検証警告 ({extWarnings.length}件)</div>
+                    <div style={{ marginBottom: 8, padding: 6, background: "var(--warning-soft)", borderRadius: 4, border: "1px solid var(--warning-border)" }}>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--warning-hover)", marginBottom: 4 }}>⚠ 検証警告 ({extWarnings.length}件)</div>
                       {extWarnings.map((w, i) => (
-                        <div key={i} style={{ fontSize: 10, marginBottom: 2, color: w.severity === "error" ? "#c42b1c" : "#555" }}>
+                        <div key={i} style={{ fontSize: 10, marginBottom: 2, color: w.severity === "error" ? "var(--destructive)" : "var(--muted-foreground)" }}>
                           <strong>{w.field}:</strong> {w.message}
                         </div>
                       ))}
@@ -1240,7 +1240,7 @@ function JournalAcquisitionModal({
           )}
 
           {/* Action buttons */}
-          <div style={{ display: "flex", gap: 8, marginTop: 14, paddingTop: 10, borderTop: "1px solid #eee" }}>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, paddingTop: 10, borderTop: "1px solid var(--secondary)" }}>
             <button
               onClick={handleApply}
               disabled={!activePreview}
@@ -1296,7 +1296,7 @@ function JournalPreviewTable({ profile }: { profile: JournalProfile }) {
       <tbody>
         {rows.map(([label, value]) => (
           <tr key={label}>
-            <td style={{ padding: "2px 8px 2px 0", fontWeight: 600, color: "#555", whiteSpace: "nowrap", verticalAlign: "top" }}>{label}</td>
+            <td style={{ padding: "2px 8px 2px 0", fontWeight: 600, color: "var(--muted-foreground)", whiteSpace: "nowrap", verticalAlign: "top" }}>{label}</td>
             <td style={{ padding: "2px 0", wordBreak: "break-word" }}>{value}</td>
           </tr>
         ))}
@@ -1354,23 +1354,23 @@ export default function JournalPanel({
   const labelStyle: React.CSSProperties = {
     fontSize: "12px",
     fontWeight: 600,
-    color: "#555",
+    color: "var(--muted-foreground)",
     minWidth: "140px",
   };
 
   const collapsibleHeaderStyle: React.CSSProperties = {
     fontSize: "13px",
     fontWeight: 600,
-    color: "#333",
+    color: "var(--foreground)",
     cursor: "pointer",
     padding: "8px 0",
-    borderBottom: "1px solid #eee",
+    borderBottom: "1px solid var(--secondary)",
     margin: "0 0 8px 0",
     userSelect: "none",
   };
 
-  const statusChipColor = status.chip === "ok" ? "#107c10" : status.chip === "info" ? "#0078d4" : "#888";
-  const statusBgColor = status.chip === "ok" ? "#e8f5e9" : status.chip === "info" ? "#e3f2fd" : "#f5f5f5";
+  const statusChipColor = status.chip === "ok" ? "var(--success)" : status.chip === "info" ? "var(--primary)" : "var(--subtle-foreground)";
+  const statusBgColor = status.chip === "ok" ? "var(--success-soft)" : status.chip === "info" ? "var(--primary-soft)" : "var(--surface-subtle)";
 
   return (
     <div>
@@ -1383,7 +1383,7 @@ export default function JournalPanel({
       {/* ── 状態表示 ────────────────────────────────────────────────── */}
       <section className="panel" style={{ paddingBottom: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 11, fontWeight: 600, color: "#555" }}>状態:</span>
+          <span style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)" }}>状態:</span>
           <span style={{
             fontSize: 11, fontWeight: 600,
             padding: "2px 10px", borderRadius: 12,
@@ -1392,17 +1392,17 @@ export default function JournalPanel({
             {status.text}
           </span>
           {jp.source && jp.source !== "manual" && (
-            <span style={{ fontSize: 10, color: "#888" }}>
+            <span style={{ fontSize: 10, color: "var(--subtle-foreground)" }}>
               情報源: {jp.source}
             </span>
           )}
           {jp.source_details && (
-            <span style={{ fontSize: 10, color: "#888" }}>
+            <span style={{ fontSize: 10, color: "var(--subtle-foreground)" }}>
               ({jp.source_details})
             </span>
           )}
           {jp.updated_at && (
-            <span style={{ fontSize: 10, color: "#aaa" }}>
+            <span style={{ fontSize: 10, color: "var(--disabled-foreground)" }}>
               最終更新: {jp.updated_at.slice(0, 16).replace("T", " ")}
             </span>
           )}
@@ -1468,7 +1468,7 @@ export default function JournalPanel({
             <span className="status-chip ok">読込済</span>
           )}
         </div>
-        <p style={{ fontSize: 11, color: "#888", margin: "8px 0 0 0" }}>
+        <p style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "8px 0 0 0" }}>
           取得・取り込み後、内容を確認してから「保存」を押してください。保存すると journal_profile.json に書き出されます。
         </p>
       </section>
@@ -1726,18 +1726,18 @@ export default function JournalPanel({
                   style={{ flex: 1 }}
                 />
               </div>
-              <div className="row" style={{ marginBottom: 4, fontSize: 11, color: "#888" }}>
+              <div className="row" style={{ marginBottom: 4, fontSize: 11, color: "var(--subtle-foreground)" }}>
                 <span style={labelStyle}>情報源</span>
                 <span>{jp.source || "manual"}</span>
               </div>
               {jp.source_details && (
-                <div className="row" style={{ marginBottom: 4, fontSize: 11, color: "#888" }}>
+                <div className="row" style={{ marginBottom: 4, fontSize: 11, color: "var(--subtle-foreground)" }}>
                   <span style={labelStyle}>情報源詳細</span>
                   <span>{jp.source_details}</span>
                 </div>
               )}
               {jp.updated_at && (
-                <div className="row" style={{ marginBottom: 4, fontSize: 11, color: "#888" }}>
+                <div className="row" style={{ marginBottom: 4, fontSize: 11, color: "var(--subtle-foreground)" }}>
                   <span style={labelStyle}>更新日時</span>
                   <span>{jp.updated_at}</span>
                 </div>

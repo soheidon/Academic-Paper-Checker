@@ -128,7 +128,7 @@ export default function PreprocessPanel({
           <div className="disabled-reason">「本文・引用文献を前処理」をクリックしてください（4ステップを順に実行します）</div>
         )}
         {allDone && (
-          <div style={{ fontSize: "11px", color: "#107c10", marginTop: 4 }}>
+          <div style={{ fontSize: "11px", color: "var(--success)", marginTop: 4 }}>
             前処理が完了しました。「本文分割」または「文献確認」メニューに進んでください。
           </div>
         )}
@@ -148,8 +148,8 @@ export default function PreprocessPanel({
           <div style={{
             marginTop: 8,
             padding: "10px 12px",
-            background: "#f8f8f8",
-            border: "1px solid #e0e0e0",
+            background: "var(--surface-toolbar)",
+            border: "1px solid var(--border)",
             borderRadius: 4,
           }}>
             {/* Step 1: docx本文抽出 */}
@@ -246,7 +246,7 @@ export default function PreprocessPanel({
         )}
 
         {/* Individual DB statuses */}
-        <div style={{ margin: "6px 0 0 4px", fontSize: 11, color: "#888", display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ margin: "6px 0 0 4px", fontSize: 11, color: "var(--subtle-foreground)", display: "flex", gap: 16, flexWrap: "wrap" }}>
           <span>Crossref: {statusChip(crossrefRunning, crossrefDone)}</span>
           <span>PubMed: {statusChip(pubmedRunning, pubmedDone)}</span>
           <span>Google Books: {statusChip(googleBooksGenerating, googleBooksDone)}</span>
@@ -255,13 +255,13 @@ export default function PreprocessPanel({
         </div>
 
         {(preprocessResults.crossref || crossrefSummary) && (
-          <div style={{ marginTop: 4, fontSize: 11, color: "#666" }}>
+          <div style={{ marginTop: 4, fontSize: 11, color: "var(--muted-foreground)" }}>
             {preprocessResults.crossref || crossrefSummary}
           </div>
         )}
 
         {/* Collapsible individual DB execution buttons */}
-        <div style={{ marginTop: 10, borderTop: "1px solid #eee", paddingTop: 8 }}>
+        <div style={{ marginTop: 10, borderTop: "1px solid var(--secondary)", paddingTop: 8 }}>
           <button
             onClick={() => setShowIndividualDb((v) => !v)}
             className="clear-btn"
@@ -275,8 +275,8 @@ export default function PreprocessPanel({
           <div style={{
             marginTop: 8,
             padding: "10px 12px",
-            background: "#f8f8f8",
-            border: "1px solid #e0e0e0",
+            background: "var(--surface-toolbar)",
+            border: "1px solid var(--border)",
             borderRadius: 4,
           }}>
             {/* Crossref */}

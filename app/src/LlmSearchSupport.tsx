@@ -45,12 +45,12 @@ interface Props {
 /* ── source labels & icons ────────────────────────────────────────────── */
 
 const SOURCE_DISPLAY: Record<string, { label: string; color: string }> = {
-  semantic_scholar: { label: "Semantic Scholar", color: "#1a73e8" },
-  google_scholar: { label: "Google Scholar", color: "#34a853" },
-  web_search: { label: "Web検索", color: "#ea4335" },
-  crossref: { label: "Crossref", color: "#f9ab00" },
-  pubmed: { label: "PubMed", color: "#1a73e8" },
-  google_books: { label: "Google Books", color: "#34a853" },
+  semantic_scholar: { label: "Semantic Scholar", color: "var(--primary)" },
+  google_scholar: { label: "Google Scholar", color: "var(--success)" },
+  web_search: { label: "Web検索", color: "var(--destructive)" },
+  crossref: { label: "Crossref", color: "var(--warning)" },
+  pubmed: { label: "PubMed", color: "var(--primary)" },
+  google_books: { label: "Google Books", color: "var(--success)" },
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -444,7 +444,7 @@ export default function LlmSearchSupport({
         {search_queries.map((q, idx) => {
           const src = SOURCE_DISPLAY[q.source] || {
             label: q.source,
-            color: "#666",
+            color: "var(--muted-foreground)",
           };
           const isCopied = copiedQuery === q.query;
 

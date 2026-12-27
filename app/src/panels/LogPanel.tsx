@@ -25,7 +25,7 @@ export default function LogPanel({
         </div>
         <div className="log-area">
           {logs.length === 0 && (
-            <p style={{ color: "#999", fontSize: "12px", fontFamily: "monospace" }}>
+            <p style={{ color: "var(--subtle-foreground)", fontSize: "12px", fontFamily: "monospace" }}>
               コマンドを実行するとログが表示されます。
             </p>
           )}

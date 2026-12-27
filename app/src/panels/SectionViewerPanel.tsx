@@ -392,7 +392,7 @@ export default function SectionViewerPanel({
                   )}
                   <span>{wordCount}語</span>
                   {selectedEntry.has_subsections && (
-                    <span style={{ color: "#888" }}>
+                    <span style={{ color: "var(--subtle-foreground)" }}>
                       （{getChildren(selectedEntry.name).length}サブセクション）
                     </span>
                   )}
@@ -445,7 +445,7 @@ export default function SectionViewerPanel({
                     {translateJaDone && (
                       <button
                         onClick={onReloadTranslations}
-                        style={{ fontSize: "11px", color: "#666" }}
+                        style={{ fontSize: "11px", color: "var(--muted-foreground)" }}
                       >
                         翻訳を再読み込み
                       </button>
@@ -537,7 +537,7 @@ export default function SectionViewerPanel({
                     <strong>このセクションには直接の本文がありません。</strong><br />
                     左側のツリーからサブセクションを選択するか、「子セクションを含む（統合表示）」をオンにしてください。
                     {hasTranslation && !translationStaleSections.has(selectedSection) && (
-                      <><br /><span style={{ color: "#888" }}>
+                      <><br /><span style={{ color: "var(--subtle-foreground)" }}>
                         表示中の翻訳は、以前に統合表示で翻訳されたものです。原文が変更された場合は再翻訳が必要です。
                       </span></>
                     )}
@@ -550,7 +550,7 @@ export default function SectionViewerPanel({
                 <div className="viewer-loading">テキストを読み込み中...</div>
               ) : isH1Empty && !useAggregated ? (
                 /* H1 empty: no text to show, just show the notice above */
-                <div className="section-viewer-text" style={{ color: "#bbb", fontStyle: "italic" }}>
+                <div className="section-viewer-text" style={{ color: "var(--border-strong)", fontStyle: "italic" }}>
                   （このセクションには直接の本文がありません。サブセクションを選択してください。）
                 </div>
               ) : hasTranslation ? (

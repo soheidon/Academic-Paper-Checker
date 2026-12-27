@@ -79,7 +79,7 @@ export default function HomePanel({
         </div>
 
         <div className="setup-manual-instructions">
-          <p style={{ fontSize: "13px", color: "#666", margin: "0 0 8px 0" }}>
+          <p style={{ fontSize: "13px", color: "var(--muted-foreground)", margin: "0 0 8px 0" }}>
             手動でインストールする場合は、コマンドプロンプトで以下を実行してください：
           </p>
           <code>pip install git+https://github.com/soheidon/Academic-Paper-Checker.git#subdirectory=python</code>
@@ -96,7 +96,7 @@ export default function HomePanel({
         <div className="setup-loading">
           <span className="setup-spinner" />
           <span style={{ fontWeight: 600 }}>Python CLI をインストール中...</span>
-          <span style={{ fontSize: "12px", color: "#888", marginTop: 8 }}>
+          <span style={{ fontSize: "12px", color: "var(--subtle-foreground)", marginTop: 8 }}>
             初回は数分かかることがあります
           </span>
         </div>
@@ -134,11 +134,11 @@ export default function HomePanel({
 
         <div className="setup-error-box">
           <h2>セットアップに失敗しました</h2>
-          <p style={{ fontSize: "13px", color: "#333", lineHeight: 1.6 }}>
+          <p style={{ fontSize: "13px", color: "var(--foreground)", lineHeight: 1.6 }}>
             Python CLI のインストール中にエラーが発生しました。
             以下を確認してください：
           </p>
-          <ul style={{ fontSize: "13px", color: "#333", paddingLeft: 20, lineHeight: 1.8 }}>
+          <ul style={{ fontSize: "13px", color: "var(--foreground)", paddingLeft: 20, lineHeight: 1.8 }}>
             <li>Python 3.11 以上がインストールされているか</li>
             <li>pip が使用可能か（<code>pip --version</code>）</li>
             <li>インターネットに接続されているか</li>
@@ -151,7 +151,7 @@ export default function HomePanel({
         {setupLog && <pre className="setup-log-area">{setupLog}</pre>}
 
         <div className="setup-manual-instructions">
-          <p style={{ fontSize: "13px", color: "#666", margin: "0 0 8px 0" }}>
+          <p style={{ fontSize: "13px", color: "var(--muted-foreground)", margin: "0 0 8px 0" }}>
             手動でインストールする場合は、コマンドプロンプトで以下を実行してください：
           </p>
           <code>pip install git+https://github.com/soheidon/Academic-Paper-Checker.git#subdirectory=python</code>

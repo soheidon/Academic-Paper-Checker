@@ -173,7 +173,7 @@ export default function CitationReviewPanel({
           <div className="disabled-reason">先に前処理メニューから Crossref照合 を実行してください</div>
         )}
         {crossrefDone && viewerDataStatus === "done" && (
-          <div style={{ fontSize: 11, color: "#888", margin: "2px 0 0 2px" }}>
+          <div style={{ fontSize: 11, color: "var(--subtle-foreground)", margin: "2px 0 0 2px" }}>
             文献確認データ作成済み
           </div>
         )}
@@ -223,7 +223,7 @@ export default function CitationReviewPanel({
           <ReferencesReviewViewer key={viewerDataVersion} projectPath={projectPath} llmSlots={llmSlots} />
         )}
         {!viewerDataReady && !viewerDataGenerating && crossrefDone && (
-          <p style={{ color: "#999", fontSize: "12px", marginTop: 12 }}>
+          <p style={{ color: "var(--subtle-foreground)", fontSize: "12px", marginTop: 12 }}>
             文献データベース照合完了後、「文献確認データを作成・更新」をクリックしてください。
           </p>
         )}
@@ -430,7 +430,7 @@ export default function CitationReviewPanel({
                         ? `取得済 (${googleBooksCandidateCount}件)` : undefined}
                     />
                     {!llmRepairDone && !googleBooksGenerating && (
-                      <span style={{ fontSize: 10, color: "#999", marginLeft: 6 }}>
+                      <span style={{ fontSize: 10, color: "var(--subtle-foreground)", marginLeft: 6 }}>
                         先にLLM文献再パースが必要
                       </span>
                     )}

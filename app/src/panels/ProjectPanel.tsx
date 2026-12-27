@@ -59,7 +59,7 @@ export default function ProjectPanel({
             placeholder="プロジェクトフォルダを選択..."
             className="path-input"
             disabled={projectCreated}
-            style={projectCreated ? { backgroundColor: "#f0f0f0", color: "#888" } : {}}
+            style={projectCreated ? { backgroundColor: "var(--secondary)", color: "var(--subtle-foreground)" } : {}}
           />
           <button onClick={onBrowseFolder} disabled={projectCreated}>参照</button>
         </div>
@@ -73,7 +73,7 @@ export default function ProjectPanel({
           {projectCreated && <span className="status-chip ok">作成済</span>}
         </div>
         {projectCreated && (
-          <p style={{ fontSize: "11px", color: "#107c10", marginTop: 4 }}>
+          <p style={{ fontSize: "11px", color: "var(--success)", marginTop: 4 }}>
             プロジェクトを作成しました。別のプロジェクトを選択するには上のフィールドを変更してください。
           </p>
         )}
@@ -107,7 +107,7 @@ export default function ProjectPanel({
           <button onClick={onBrowsePdf}>参照</button>
         </div>
         {!pdfPath && docxPath && (
-          <div style={{ fontSize: "11px", color: "#ca5010", marginBottom: 6 }}>
+          <div style={{ fontSize: "11px", color: "var(--warning-hover)", marginBottom: 6 }}>
             PDFが選択されていません。行番号によるコメントは利用できませんが、docx本文に基づく処理は可能です。
           </div>
         )}

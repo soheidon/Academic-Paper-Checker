@@ -345,7 +345,7 @@ export default function NoveltyCheckPanel({
     return (
       <div style={{
         padding: 12,
-        background: "#f8f8f8", border: "1px solid #e0e0e0",
+        background: "var(--surface-toolbar)", border: "1px solid var(--border)",
         borderRadius: 4,
       }}>
         <div style={{ marginBottom: 8 }}>
@@ -376,7 +376,7 @@ export default function NoveltyCheckPanel({
           <strong>Claimed Contributions:</strong> {String(summaryObj.claimed_contributions || "—")}
         </div>
 
-        <div style={{ marginTop: 12, borderTop: "1px solid #ddd", paddingTop: 8 }}>
+        <div style={{ marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 8 }}>
           <strong>Novelty Candidates:</strong>
         </div>
         {Object.entries(noveltyLabels).map(([key, label]) => {
@@ -405,7 +405,7 @@ export default function NoveltyCheckPanel({
     const blocks = jaText.split(/\n\n+/);
     return (
       <div style={{
-        padding: 12, background: "#fffdf0", border: "1px solid #e8dcc8",
+        padding: 12, background: "var(--warning-soft)", border: "1px solid var(--warning-border)",
         borderRadius: 4, fontSize: viewerFontSize, lineHeight: 1.6,
       }}>
         {blocks.map((block, i) => {
@@ -437,7 +437,7 @@ export default function NoveltyCheckPanel({
     const enFontSize = viewerFontSize + 1; // EN slightly larger to match visual weight
     const enBlock = (
       <div style={{ flex: jaNode ? 1 : undefined, minWidth: 0 }}>
-        <div style={{ fontSize: 10, color: "#888", marginBottom: 4 }}>EN</div>
+        <div style={{ fontSize: 10, color: "var(--subtle-foreground)", marginBottom: 4 }}>EN</div>
         <div className="novelty-md" style={{ fontSize: enFontSize, lineHeight: 1.6 }}>{enNode}</div>
       </div>
     );
@@ -447,7 +447,7 @@ export default function NoveltyCheckPanel({
       <div
         className="novelty-md"
         style={{
-          padding: 12, background: "#fffdf0", border: "1px solid #e8dcc8",
+          padding: 12, background: "var(--warning-soft)", border: "1px solid var(--warning-border)",
           borderRadius: 4, fontSize: viewerFontSize, lineHeight: 1.6,
         }}
         dangerouslySetInnerHTML={{ __html: renderMarkdown(jaNode as string) }}
@@ -459,9 +459,9 @@ export default function NoveltyCheckPanel({
     return (
       <div style={{ display: "flex", gap: 8 }}>
         {enBlock}
-        <div style={{ width: 1, background: "#e0e0e0", flexShrink: 0, alignSelf: "stretch" }} />
+        <div style={{ width: 1, background: "var(--border)", flexShrink: 0, alignSelf: "stretch" }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 10, color: "#888", marginBottom: 4 }}>日本語</div>
+          <div style={{ fontSize: 10, color: "var(--subtle-foreground)", marginBottom: 4 }}>日本語</div>
           {jaContent}
         </div>
       </div>
@@ -480,13 +480,13 @@ export default function NoveltyCheckPanel({
       <section className="panel">
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 4 }}>
           <h2 style={{ margin: 0 }}>新規性チェック</h2>
-          <span style={{ fontSize: 12, color: "#888" }}>投稿予定論文の新規性を多角的に評価し、投稿予定雑誌との適合性を確認します。Deep Research は外部で実行し、結果を貼り付けてください。</span>
+          <span style={{ fontSize: 12, color: "var(--subtle-foreground)" }}>投稿予定論文の新規性を多角的に評価し、投稿予定雑誌との適合性を確認します。Deep Research は外部で実行し、結果を貼り付けてください。</span>
         </div>
 
         {/* ── Journal info bar ── */}
         <div style={{
-          marginTop: 12, padding: 10, background: "#f0f7ff",
-          border: "1px solid #cce0ff", borderRadius: 4, fontSize: 12,
+          marginTop: 12, padding: 10, background: "var(--info-soft)",
+          border: "1px solid var(--primary-soft-strong)", borderRadius: 4, fontSize: 12,
         }}>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 4 }}>
             <span>
@@ -496,7 +496,7 @@ export default function NoveltyCheckPanel({
             <span>
               <strong>ジャーナル情報：</strong>
               <span style={{
-                color: journalLoaded ? "#107c10" : "#e67e22",
+                color: journalLoaded ? "var(--success)" : "var(--warning)",
                 fontWeight: 600,
               }}>
                 {journalLoaded ? "取得済み" : "未取得"}
@@ -510,12 +510,12 @@ export default function NoveltyCheckPanel({
             <strong>評価方針：</strong> {journalEvalStrategy(journalProfile)}
           </div>
           {!journalLoaded && (
-            <div style={{ marginTop: 6, fontSize: 11, color: "#c42b1c" }}>
+            <div style={{ marginTop: 6, fontSize: 11, color: "var(--destructive)" }}>
               先にジャーナルタブで「ジャーナル情報を取得・取り込む」を実行してください。
             </div>
           )}
           {journalLoaded && !journalSavedWarning(journalProfile) && (
-            <div style={{ marginTop: 6, fontSize: 11, color: "#e67e22" }}>
+            <div style={{ marginTop: 6, fontSize: 11, color: "var(--warning)" }}>
               ジャーナル特性が十分に取得できていません。ジャーナルタブで再取得してください。
             </div>
           )}
@@ -535,14 +535,14 @@ export default function NoveltyCheckPanel({
             ════════════════════════════════════════════════════════════════ */}
         <section className="panel">
           <h3 style={{ fontSize: 14, marginTop: 0, marginBottom: 4 }}>1. 論文概要の生成</h3>
-        <p style={{ fontSize: 11, color: "#888", marginTop: 0 }}>
+        <p style={{ fontSize: 11, color: "var(--subtle-foreground)", marginTop: 0 }}>
           論文本文から、研究テーマ・目的・方法・結果・新規性候補をAIが抽出します。
         </p>
 
         {summaryConfigured && proModelName && (
           <div style={{
-            fontSize: 11, color: "#107c10", marginBottom: 8,
-            padding: "3px 10px", background: "#e8f5e9",
+            fontSize: 11, color: "var(--success)", marginBottom: 8,
+            padding: "3px 10px", background: "var(--success-soft)",
             borderRadius: 3, display: "inline-block",
           }}>
             使用モデル：統括AI Pro / reasoning（{proModelName}）
@@ -588,7 +588,7 @@ export default function NoveltyCheckPanel({
           ════════════════════════════════════════════════════════════════ */}
       <section className="panel" style={{ marginTop: 8 }}>
         <h3 style={{ fontSize: 14, marginTop: 0, marginBottom: 4 }}>2. Deep Research</h3>
-        <p style={{ fontSize: 11, color: "#888", marginTop: 0 }}>
+        <p style={{ fontSize: 11, color: "var(--subtle-foreground)", marginTop: 0 }}>
           プロンプトを生成 → 外部AIで実行 → 結果を貼り付け、の流れです。
           広範囲探索用・批判的検証用の2系統をそれぞれ別のAIで実行することを推奨します。
         </p>
@@ -612,7 +612,7 @@ export default function NoveltyCheckPanel({
             {/* ── Broad prompt + Result A ── */}
             <div style={{
               marginBottom: 10, padding: "6px 8px",
-              border: "1px solid #e0e0e0", borderRadius: 4, background: "#fafafa",
+              border: "1px solid var(--border)", borderRadius: 4, background: "var(--surface-toolbar)",
             }}>
               <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 3 }}>
                 <button
@@ -629,7 +629,7 @@ export default function NoveltyCheckPanel({
                 >
                   {copyBroadFeedback ? "コピーしました!" : "コピー"}
                 </button>
-                <span style={{ fontSize: 10, color: "#888" }}>
+                <span style={{ fontSize: 10, color: "var(--subtle-foreground)" }}>
                   {charCount(noveltyPromptBroad)} 字
                 </span>
               </div>
@@ -648,25 +648,25 @@ export default function NoveltyCheckPanel({
               {/* Result A inline */}
               <div style={{
                 display: "flex", alignItems: "center", gap: 6,
-                paddingTop: 4, borderTop: "1px solid #e8e8ec",
+                paddingTop: 4, borderTop: "1px solid var(--secondary)",
               }}>
-                <span style={{ fontSize: 10, fontWeight: 600, color: "#555", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>
                   結果A
                 </span>
                 <span style={{
                   fontSize: 10, fontWeight: 600,
-                  color: noveltyDrA.text.trim() ? "#107c10" : "#888",
+                  color: noveltyDrA.text.trim() ? "var(--success)" : "var(--subtle-foreground)",
                   whiteSpace: "nowrap",
                 }}>
                   {noveltyDrA.text.trim() ? "入力済み" : "未入力"}
                 </span>
                 {noveltyDrA.source_name && (
-                  <span style={{ fontSize: 10, color: "#555", whiteSpace: "nowrap" }}>
+                  <span style={{ fontSize: 10, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>
                     {noveltyDrA.source_name}
                   </span>
                 )}
                 {noveltyDrA.text.trim() && (
-                  <span style={{ fontSize: 10, color: "#888", whiteSpace: "nowrap" }}>
+                  <span style={{ fontSize: 10, color: "var(--subtle-foreground)", whiteSpace: "nowrap" }}>
                     {charCount(noveltyDrA.text)} 字
                   </span>
                 )}
@@ -684,7 +684,7 @@ export default function NoveltyCheckPanel({
             {/* ── Critical prompt + Result B ── */}
             <div style={{
               padding: "6px 8px",
-              border: "1px solid #e0e0e0", borderRadius: 4, background: "#fafafa",
+              border: "1px solid var(--border)", borderRadius: 4, background: "var(--surface-toolbar)",
             }}>
               <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 3 }}>
                 <button
@@ -701,7 +701,7 @@ export default function NoveltyCheckPanel({
                 >
                   {copyCriticalFeedback ? "コピーしました!" : "コピー"}
                 </button>
-                <span style={{ fontSize: 10, color: "#888" }}>
+                <span style={{ fontSize: 10, color: "var(--subtle-foreground)" }}>
                   {charCount(noveltyPromptCritical)} 字
                 </span>
               </div>
@@ -720,25 +720,25 @@ export default function NoveltyCheckPanel({
               {/* Result B inline */}
               <div style={{
                 display: "flex", alignItems: "center", gap: 6,
-                paddingTop: 4, borderTop: "1px solid #e8e8ec",
+                paddingTop: 4, borderTop: "1px solid var(--secondary)",
               }}>
-                <span style={{ fontSize: 10, fontWeight: 600, color: "#555", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>
                   結果B
                 </span>
                 <span style={{
                   fontSize: 10, fontWeight: 600,
-                  color: noveltyDrB.text.trim() ? "#107c10" : "#888",
+                  color: noveltyDrB.text.trim() ? "var(--success)" : "var(--subtle-foreground)",
                   whiteSpace: "nowrap",
                 }}>
                   {noveltyDrB.text.trim() ? "入力済み" : "未入力"}
                 </span>
                 {noveltyDrB.source_name && (
-                  <span style={{ fontSize: 10, color: "#555", whiteSpace: "nowrap" }}>
+                  <span style={{ fontSize: 10, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>
                     {noveltyDrB.source_name}
                   </span>
                 )}
                 {noveltyDrB.text.trim() && (
-                  <span style={{ fontSize: 10, color: "#888", whiteSpace: "nowrap" }}>
+                  <span style={{ fontSize: 10, color: "var(--subtle-foreground)", whiteSpace: "nowrap" }}>
                     {charCount(noveltyDrB.text)} 字
                   </span>
                 )}
@@ -778,7 +778,7 @@ export default function NoveltyCheckPanel({
           ════════════════════════════════════════════════════════════════ */}
       <section className="panel" style={{ marginTop: 8 }}>
         <h3 style={{ fontSize: 14, marginTop: 0, marginBottom: 4 }}>3. Deep Research 統合・評価</h3>
-        <p style={{ fontSize: 11, color: "#888", marginTop: 0 }}>
+        <p style={{ fontSize: 11, color: "var(--subtle-foreground)", marginTop: 0 }}>
           外部調査結果を統合し、新規性とジャーナル適合性を評価します。結果は右のビューアーに表示されます。
         </p>
 
@@ -812,7 +812,7 @@ export default function NoveltyCheckPanel({
           <div className="disabled-reason">{slotDisabledReason}</div>
         )}
         {noveltyDrSaved && drCount === 1 && !noveltyMergeRunning && (
-          <div style={{ fontSize: 11, color: "#e67e22", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--warning)", marginTop: 4 }}>
             1つの外部調査結果に基づく暫定統合です。可能であれば別のAIでもう1本実行してください。
           </div>
         )}
@@ -834,14 +834,14 @@ export default function NoveltyCheckPanel({
         {/* ── Right column: result viewer ── */}
         <div style={{
           flex: 1, minWidth: 0, padding: "8px 12px",
-          borderLeft: "1px solid #ccc",
+          borderLeft: "1px solid var(--border-strong)",
           display: "flex", flexDirection: "column", overflow: "hidden",
         }}>
           {/* Header with tabs */}
           <div style={{ flexShrink: 0 }}>
             <div style={{
               display: "flex", gap: 0, marginBottom: 0,
-              borderBottom: "2px solid #e0e0e0",
+              borderBottom: "2px solid var(--border)",
             }}>
               {(["summary", "merge", "assess"] as const).map((tab, i, arr) => {
                 const labels: Record<string, string> = { summary: "概要", merge: "統合結果", assess: "評価結果" };
@@ -854,10 +854,10 @@ export default function NoveltyCheckPanel({
                     style={{
                       fontSize: 12, padding: "6px 16px",
                       border: "none",
-                      borderBottom: active ? "2px solid #4a90d9" : "2px solid transparent",
-                      borderRight: isLast ? "none" : "1px solid #e0e0e0",
+                      borderBottom: active ? "2px solid var(--primary)" : "2px solid transparent",
+                      borderRight: isLast ? "none" : "1px solid var(--border)",
                       background: "transparent",
-                      color: active ? "#1a56db" : "#888",
+                      color: active ? "var(--primary-hover)" : "var(--subtle-foreground)",
                       cursor: "pointer",
                       fontWeight: active ? 600 : 400,
                       marginBottom: -2,
@@ -870,7 +870,7 @@ export default function NoveltyCheckPanel({
               })}
               <div style={{ flex: 1 }} />
               {/* Font size toggle */}
-              <div style={{ display: "flex", gap: 2, border: "1px solid #ccc", borderRadius: 4, overflow: "hidden", marginBottom: 2, alignSelf: "center" }}>
+              <div style={{ display: "flex", gap: 2, border: "1px solid var(--border-strong)", borderRadius: 4, overflow: "hidden", marginBottom: 2, alignSelf: "center" }}>
                 {([11, 13, 15] as const).map(size => (
                   <button
                     key={size}
@@ -878,8 +878,8 @@ export default function NoveltyCheckPanel({
                     style={{
                       fontSize: 10, height: 20, padding: "0 6px",
                       border: "none", borderRadius: 0,
-                      background: viewerFontSize === size ? "#1b5e20" : "#f5f5f5",
-                      color: viewerFontSize === size ? "#fff" : "#555",
+                      background: viewerFontSize === size ? "var(--success-text)" : "var(--surface-subtle)",
+                      color: viewerFontSize === size ? "var(--background)" : "var(--muted-foreground)",
                       cursor: "pointer", fontWeight: viewerFontSize === size ? 600 : 400,
                     }}
                   >
@@ -928,7 +928,7 @@ export default function NoveltyCheckPanel({
                   false,
                 )
               ) : (
-                <div style={{ color: "#aaa", padding: 20, textAlign: "center", fontSize: 13 }}>
+                <div style={{ color: "var(--disabled-foreground)", padding: 20, textAlign: "center", fontSize: 13 }}>
                   左の「論文概要を生成」を実行すると、概要がここに表示されます
                 </div>
               )
@@ -939,7 +939,7 @@ export default function NoveltyCheckPanel({
                   <div
                     className="novelty-md"
                     style={{
-                      padding: 12, background: "#f8f8f8", border: "1px solid #e0e0e0",
+                      padding: 12, background: "var(--surface-toolbar)", border: "1px solid var(--border)",
                       borderRadius: 4,
                     }}
                     dangerouslySetInnerHTML={{ __html: renderMarkdown(noveltyMergeContent) }}
@@ -947,7 +947,7 @@ export default function NoveltyCheckPanel({
                   noveltyTranslation.merge || null,
                 )
               ) : (
-                <div style={{ color: "#aaa", padding: 20, textAlign: "center", fontSize: 13 }}>
+                <div style={{ color: "var(--disabled-foreground)", padding: 20, textAlign: "center", fontSize: 13 }}>
                   左の「統合・評価」ボタンを実行すると、統合結果がここに表示されます
                 </div>
               )
@@ -958,7 +958,7 @@ export default function NoveltyCheckPanel({
                   <div
                     className="novelty-md"
                     style={{
-                      padding: 12, background: "#f8f8f8", border: "1px solid #e0e0e0",
+                      padding: 12, background: "var(--surface-toolbar)", border: "1px solid var(--border)",
                       borderRadius: 4,
                     }}
                     dangerouslySetInnerHTML={{ __html: renderMarkdown(noveltyAssessmentContent) }}
@@ -966,7 +966,7 @@ export default function NoveltyCheckPanel({
                   noveltyTranslation.assess || null,
                 )
               ) : (
-                <div style={{ color: "#aaa", padding: 20, textAlign: "center", fontSize: 13 }}>
+                <div style={{ color: "var(--disabled-foreground)", padding: 20, textAlign: "center", fontSize: 13 }}>
                   左の「統合・評価」ボタンを実行すると、評価結果がここに表示されます
                 </div>
               )

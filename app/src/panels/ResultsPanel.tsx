@@ -247,7 +247,7 @@ const jaCol: React.CSSProperties = {
   minWidth: 0,
   wordBreak: "break-word",
   overflowWrap: "break-word",
-  borderLeft: "1px solid #e0e0e0",
+  borderLeft: "1px solid var(--border)",
   paddingLeft: 12,
 };
 
@@ -601,7 +601,7 @@ export default function ResultsPanel({
               {verdictCards.length > 0 ? (
                 <span className="status-chip ok">生成済</span>
               ) : (
-                <span className="status-chip" style={{ color: "#aaa", borderColor: "#ccc" }}>未生成</span>
+                <span className="status-chip" style={{ color: "var(--disabled-foreground)", borderColor: "var(--border-strong)" }}>未生成</span>
               )}
             </div>
           </section>
@@ -619,7 +619,7 @@ export default function ResultsPanel({
               {assessmentComposed ? (
                 <span className="status-chip ok">作成済</span>
               ) : (
-                <span className="status-chip" style={{ color: "#aaa", borderColor: "#ccc" }}>未作成</span>
+                <span className="status-chip" style={{ color: "var(--disabled-foreground)", borderColor: "var(--border-strong)" }}>未作成</span>
               )}
             </div>
           </section>
@@ -653,7 +653,7 @@ export default function ResultsPanel({
             flex: 1,
             overflowY: "auto",
             paddingLeft: 12,
-            borderLeft: "1px solid #e0e0e0",
+            borderLeft: "1px solid var(--border)",
             minWidth: 0,
           }}
         >
@@ -671,12 +671,12 @@ export default function ResultsPanel({
               {/* 出力設定 */}
               <div style={{
                 flexShrink: 0, marginBottom: 16,
-                border: "1px solid #e0e0e0", borderRadius: 6, overflow: "hidden",
+                border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden",
               }}>
                 <div style={{
-                  fontSize: 12, fontWeight: 700, color: "#333",
-                  padding: "8px 12px", background: "#f5f5f5",
-                  borderBottom: "1px solid #e0e0e0",
+                  fontSize: 12, fontWeight: 700, color: "var(--foreground)",
+                  padding: "8px 12px", background: "var(--surface-subtle)",
+                  borderBottom: "1px solid var(--border)",
                 }}>
                   修正提案の出力
                 </div>
@@ -684,13 +684,13 @@ export default function ResultsPanel({
                   {/* Unified path + folder selector */}
                   <div style={{
                     display: "flex", gap: 0, alignItems: "stretch",
-                    border: "1px solid #ccc", borderRadius: 4,
+                    border: "1px solid var(--border-strong)", borderRadius: 4,
                     overflow: "hidden", marginBottom: 12,
                     maxWidth: "66%",
                   }}>
                     <div style={{
-                      flex: 1, fontSize: 11, fontFamily: "monospace", color: "#333",
-                      background: "#f8f8f8", padding: "5px 8px",
+                      flex: 1, fontSize: 11, fontFamily: "monospace", color: "var(--foreground)",
+                      background: "var(--surface-toolbar)", padding: "5px 8px",
                       overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
                       display: "flex", alignItems: "center",
                     }}>
@@ -714,8 +714,8 @@ export default function ResultsPanel({
                       }}
                       style={{
                         fontSize: 11, padding: "5px 14px", whiteSpace: "nowrap",
-                        background: "#e0e0e0", color: "#333",
-                        border: "none", borderLeft: "1px solid #ccc",
+                        background: "var(--border)", color: "var(--foreground)",
+                        border: "none", borderLeft: "1px solid var(--border-strong)",
                         borderRadius: 0, cursor: "pointer",
                         fontWeight: 600,
                       }}
@@ -731,8 +731,8 @@ export default function ResultsPanel({
                       style={{
                         fontSize: 12, fontWeight: 700,
                         height: 28, padding: "0 14px",
-                        background: "#bdbdbd", color: "#222",
-                        border: "1px solid #ccc", borderRadius: 4,
+                        background: "var(--border-strong)", color: "var(--foreground)",
+                        border: "1px solid var(--border-strong)", borderRadius: 4,
                         cursor: "default", opacity: 0.85,
                       }}
                     >
@@ -760,9 +760,9 @@ export default function ResultsPanel({
                             style={{
                               fontSize: 12, fontWeight: sel ? 700 : 400,
                               height: 28, minWidth: 90, padding: "0 14px",
-                              background: sel ? "#bdbdbd" : "#e8e8e8",
-                              color: sel ? "#222" : "#777",
-                              border: "1px solid #ccc",
+                              background: sel ? "var(--border-strong)" : "var(--secondary)",
+                              color: sel ? "var(--foreground)" : "var(--muted-foreground)",
+                              border: "1px solid var(--border-strong)",
                               borderRadius: borderR, cursor: "pointer",
                             }}
                           >
@@ -781,8 +781,8 @@ export default function ResultsPanel({
                       disabled={!hasProject}
                       style={{
                         fontSize: 12, fontWeight: 700, height: 28, padding: "0 20px",
-                        background: hasProject ? "#c62828" : "#ccc",
-                        color: "#fff", border: "none", borderRadius: 4,
+                        background: hasProject ? "var(--destructive)" : "var(--border-strong)",
+                        color: "var(--background)", border: "none", borderRadius: 4,
                         cursor: hasProject ? "pointer" : "default",
                       }}
                     >
@@ -790,7 +790,7 @@ export default function ResultsPanel({
                     </button>
                   </div>
                   <div style={{
-                    fontSize: 12, color: "#888", marginTop: 4, paddingLeft: 2,
+                    fontSize: 12, color: "var(--subtle-foreground)", marginTop: 4, paddingLeft: 2,
                   }}>
                     ※Markdown形式は必ず出力されます。英語・日本語バージョンが出力されます。
                   </div>
@@ -800,13 +800,13 @@ export default function ResultsPanel({
               {/* 出力ファイル一覧（常時表示） */}
               <div style={{
                 flexShrink: 0, marginTop: 16,
-                border: "1px solid #e0e0e0", borderRadius: 6, overflow: "hidden",
+                border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden",
                 width: "fit-content",
               }}>
                 <div style={{
-                  fontSize: 13, fontWeight: 700, color: "#333",
-                  padding: "8px 12px", background: "#f5f5f5",
-                  borderBottom: "1px solid #e0e0e0",
+                  fontSize: 13, fontWeight: 700, color: "var(--foreground)",
+                  padding: "8px 12px", background: "var(--surface-subtle)",
+                  borderBottom: "1px solid var(--border)",
                   display: "flex", alignItems: "center", gap: 6,
                 }}>
                   <span style={{ flex: 1 }}>出力ファイル</span>
@@ -819,8 +819,8 @@ export default function ResultsPanel({
                     }}
                     style={{
                       fontSize: 11, height: 22, padding: "0 10px",
-                      background: "#e0e0e0", color: "#333",
-                      border: "1px solid #ccc", fontWeight: 600,
+                      background: "var(--border)", color: "var(--foreground)",
+                      border: "1px solid var(--border-strong)", fontWeight: 600,
                       borderRadius: 3, cursor: "pointer", whiteSpace: "nowrap",
                     }}
                   >
@@ -832,10 +832,10 @@ export default function ResultsPanel({
                   fontSize: 12,
                 }}>
                   <thead>
-                    <tr style={{ background: "#fafafa" }}>
-                      <th style={{ padding: "6px 12px", textAlign: "left", fontWeight: 600, borderBottom: "1px solid #e0e0e0", color: "#555" }}>ファイル名</th>
-                      <th style={{ padding: "6px 12px", textAlign: "left", fontWeight: 600, borderBottom: "1px solid #e0e0e0", color: "#555" }}>形式</th>
-                      <th style={{ padding: "6px 12px", textAlign: "left", fontWeight: 600, borderBottom: "1px solid #e0e0e0", color: "#555" }}>言語</th>
+                    <tr style={{ background: "var(--surface-toolbar)" }}>
+                      <th style={{ padding: "6px 12px", textAlign: "left", fontWeight: 600, borderBottom: "1px solid var(--border)", color: "var(--muted-foreground)" }}>ファイル名</th>
+                      <th style={{ padding: "6px 12px", textAlign: "left", fontWeight: 600, borderBottom: "1px solid var(--border)", color: "var(--muted-foreground)" }}>形式</th>
+                      <th style={{ padding: "6px 12px", textAlign: "left", fontWeight: 600, borderBottom: "1px solid var(--border)", color: "var(--muted-foreground)" }}>言語</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -847,10 +847,10 @@ export default function ResultsPanel({
                       { file: "final_review.docx",     format: "Word形式",     lang: "英語" },
                       { file: "final_review_jp.docx",  format: "Word形式",     lang: "日本語" },
                     ].map((row) => (
-                      <tr key={row.file} style={{ borderBottom: "1px solid #f0f0f0" }}>
-                        <td style={{ padding: "5px 12px", fontFamily: "monospace", fontSize: 12, color: "#1b5e20" }}>{row.file}</td>
-                        <td style={{ padding: "5px 12px", color: "#555" }}>{row.format}</td>
-                        <td style={{ padding: "5px 12px", color: "#555" }}>{row.lang}</td>
+                      <tr key={row.file} style={{ borderBottom: "1px solid var(--secondary)" }}>
+                        <td style={{ padding: "5px 12px", fontFamily: "monospace", fontSize: 12, color: "var(--success-text)" }}>{row.file}</td>
+                        <td style={{ padding: "5px 12px", color: "var(--muted-foreground)" }}>{row.format}</td>
+                        <td style={{ padding: "5px 12px", color: "var(--muted-foreground)" }}>{row.lang}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -891,15 +891,15 @@ export default function ResultsPanel({
                 </h3>
                 <div style={{ flex: 1 }} />
                 {/* Font size toggle */}
-                <div style={{ display: "flex", gap: 2, border: "1px solid #ccc", borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ display: "flex", gap: 2, border: "1px solid var(--border-strong)", borderRadius: 4, overflow: "hidden" }}>
                   {([11, 13, 15] as const).map(size => (
                     <button key={size}
                       onClick={() => onViewerFontSizeChange(size)}
                       style={{
                         fontSize: 11, height: 24, padding: "0 8px",
                         border: "none", borderRadius: 0,
-                        background: viewerFontSize === size ? "#1b5e20" : "#f5f5f5",
-                        color: viewerFontSize === size ? "#fff" : "#555",
+                        background: viewerFontSize === size ? "var(--success-text)" : "var(--surface-subtle)",
+                        color: viewerFontSize === size ? "var(--background)" : "var(--muted-foreground)",
                         cursor: "pointer", fontWeight: viewerFontSize === size ? 600 : 400,
                       }}
                     >
@@ -911,20 +911,20 @@ export default function ResultsPanel({
               {/* Grouped cards */}
               <div style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
                 {commentCards.length === 0 ? (
-                  <div style={{ padding: 40, color: "#aaa", fontSize: "13px", textAlign: "center" }}>
+                  <div style={{ padding: 40, color: "var(--disabled-foreground)", fontSize: "13px", textAlign: "center" }}>
                     まだ表示可能なチェックデータがありません。各チェックと投稿準備状況評価を実行してください。
                   </div>
                 ) : (
                   groupedCards.map((group) => (
                     <div key={group.source} style={{ marginBottom: 18 }}>
                       <div style={{
-                        fontSize: 13, fontWeight: 700, color: "#333",
+                        fontSize: 13, fontWeight: 700, color: "var(--foreground)",
                         padding: "4px 0 8px 0",
-                        borderBottom: "2px solid #1b5e20",
+                        borderBottom: "2px solid var(--success-text)",
                         marginBottom: 10,
                       }}>
                         {group.groupLabel}
-                        <span style={{ fontSize: 10, color: "#888", fontWeight: 400, marginLeft: 8 }}>
+                        <span style={{ fontSize: 10, color: "var(--subtle-foreground)", fontWeight: 400, marginLeft: 8 }}>
                           ({group.cards.length})
                         </span>
                       </div>
@@ -937,10 +937,10 @@ export default function ResultsPanel({
                             key={card.key}
                             style={{
                               marginBottom: 10,
-                              border: `2px solid ${checked ? "#1b5e20" : "#e0e0e0"}`,
+                              border: `2px solid ${checked ? "var(--success-text)" : "var(--border)"}`,
                               borderRadius: 8,
                               overflow: "hidden",
-                              backgroundColor: checked ? "#e8f5e9" : "#fff",
+                              backgroundColor: checked ? "var(--success-soft)" : "var(--background)",
                               transition: "border-color 0.15s, background-color 0.15s",
                             }}
                           >
@@ -950,31 +950,31 @@ export default function ResultsPanel({
                               alignItems: "center",
                               gap: 8,
                               padding: "8px 12px",
-                              background: checked ? "#c8e6c9" : "#f5f5f5",
-                              borderBottom: "1px solid #e0e0e0",
+                              background: checked ? "var(--success-soft-strong)" : "var(--surface-subtle)",
+                              borderBottom: "1px solid var(--border)",
                             }}>
                               <label style={{
                                 display: "flex", alignItems: "center", gap: 6,
-                                cursor: "pointer", fontSize: 13, fontWeight: 700, color: "#333",
+                                cursor: "pointer", fontSize: 13, fontWeight: 700, color: "var(--foreground)",
                               }}>
                                 <input type="checkbox" checked={checked}
                                   onChange={() => onToggleCommentCard(card.key)}
                                   style={{ width: 16, height: 16, cursor: "pointer" }} />
                                 {card.cardLabel}
                               </label>
-                              <span style={{ fontSize: 10, color: "#888", marginLeft: 4 }}>
+                              <span style={{ fontSize: 10, color: "var(--subtle-foreground)", marginLeft: 4 }}>
                                 {card.cardSubtitle}
                               </span>
                               {isCheckFinding && card.severity && (
                                 <span style={{
                                   fontSize: 10, fontWeight: 600, padding: "1px 6px", borderRadius: 3,
-                                  background: card.severity === "major" ? "#c62828" : card.severity === "minor" ? "#f57f17" : "#666",
-                                  color: "#fff",
+                                  background: card.severity === "major" ? "var(--destructive)" : card.severity === "minor" ? "var(--warning-hover)" : "var(--muted-foreground)",
+                                  color: "var(--background)",
                                 }}>
                                   {card.severity.toUpperCase()}
                                 </span>
                               )}
-                              <span style={{ fontSize: 11, color: "#333", marginLeft: "auto" }}>
+                              <span style={{ fontSize: 11, color: "var(--foreground)", marginLeft: "auto" }}>
                                 {checked ? "修正提案に含まれる" : "修正提案に含まれない"}
                               </span>
                             </div>
@@ -983,7 +983,7 @@ export default function ResultsPanel({
                               <div style={{
                                 padding: "8px 12px 10px 12px",
                               }}>
-                                <div style={{ fontSize: 10, fontWeight: 700, color: "#555", marginBottom: 4 }}>
+                                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted-foreground)", marginBottom: 4 }}>
                                   Excerpt
                                   {(() => {
                                     const section = card.location?.section;
@@ -1005,7 +1005,7 @@ export default function ResultsPanel({
                                     const locStr = formatParagraphLocation(section, effPStart, pEnd, sectionMap, lineStart, lineEnd);
                                     if (!locStr) return null;
                                     return (
-                                      <span style={{ fontWeight: 400, color: "#888", marginLeft: 6 }}>
+                                      <span style={{ fontWeight: 400, color: "var(--subtle-foreground)", marginLeft: 6 }}>
                                         {locStr}
                                       </span>
                                     );
@@ -1014,9 +1014,9 @@ export default function ResultsPanel({
                                 <div style={{
                                   fontSize: viewerFontSize,
                                   lineHeight: 1.6,
-                                  color: "#333",
-                                  background: "#fafafa",
-                                  border: "1px solid #e0e0e0",
+                                  color: "var(--foreground)",
+                                  background: "var(--surface-toolbar)",
+                                  border: "1px solid var(--border)",
                                   borderRadius: 4,
                                   padding: "8px 10px",
                                   fontStyle: "italic",
@@ -1029,31 +1029,31 @@ export default function ResultsPanel({
                             {hasJa ? (
                               <div style={{ display: "flex", gap: 8, padding: "10px 12px" }}>
                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: 10, color: "#888", marginBottom: 4 }}>Comment</div>
+                                  <div style={{ fontSize: 10, color: "var(--subtle-foreground)", marginBottom: 4 }}>Comment</div>
                                   <div className="novelty-md"
                                     dangerouslySetInnerHTML={{ __html: renderMarkdown(card.contentEn) }}
                                     style={{
-                                      padding: 10, background: "#f8f8f8", border: "1px solid #e0e0e0",
+                                      padding: 10, background: "var(--surface-toolbar)", border: "1px solid var(--border)",
                                       borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize,
                                     }} />
                                 </div>
                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: 10, color: "#888", marginBottom: 4 }}>日本語</div>
+                                  <div style={{ fontSize: 10, color: "var(--subtle-foreground)", marginBottom: 4 }}>日本語</div>
                                   <div className="novelty-md"
                                     dangerouslySetInnerHTML={{ __html: renderMarkdown(card.contentJa) }}
                                     style={{
-                                      padding: 10, background: "#fef9e7", border: "1px solid #e0e0e0",
+                                      padding: 10, background: "var(--warning-soft)", border: "1px solid var(--border)",
                                       borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize,
                                     }} />
                                 </div>
                               </div>
                             ) : (
                               <div style={{ padding: "10px 12px" }}>
-                                <div style={{ fontSize: 10, color: "#888", marginBottom: 4 }}>Comment</div>
+                                <div style={{ fontSize: 10, color: "var(--subtle-foreground)", marginBottom: 4 }}>Comment</div>
                                 <div className="novelty-md"
                                   dangerouslySetInnerHTML={{ __html: renderMarkdown(card.contentEn) }}
                                   style={{
-                                    padding: 10, background: "#fafafa", border: "1px solid #e0e0e0",
+                                    padding: 10, background: "var(--surface-toolbar)", border: "1px solid var(--border)",
                                     borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize,
                                   }} />
                               </div>
@@ -1085,15 +1085,15 @@ export default function ResultsPanel({
                 </h3>
                 <div style={{ flex: 1 }} />
                 {/* Font size toggle */}
-                <div style={{ display: "flex", gap: 2, border: "1px solid #ccc", borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ display: "flex", gap: 2, border: "1px solid var(--border-strong)", borderRadius: 4, overflow: "hidden" }}>
                   {([11, 13, 15] as const).map(size => (
                     <button key={size}
                       onClick={() => onViewerFontSizeChange(size)}
                       style={{
                         fontSize: 11, height: 24, padding: "0 8px",
                         border: "none", borderRadius: 0,
-                        background: viewerFontSize === size ? "#1b5e20" : "#f5f5f5",
-                        color: viewerFontSize === size ? "#fff" : "#555",
+                        background: viewerFontSize === size ? "var(--success-text)" : "var(--surface-subtle)",
+                        color: viewerFontSize === size ? "var(--background)" : "var(--muted-foreground)",
                         cursor: "pointer", fontWeight: viewerFontSize === size ? 600 : 400,
                       }}
                     >
@@ -1106,8 +1106,8 @@ export default function ResultsPanel({
                   disabled={!hasProject || assessmentComposeRunning || assessmentCandidatesRunning || selectedIds.length === 0}
                   style={{
                     fontWeight: 600,
-                    background: assessmentComposeRunning ? "#ccc" : "#c62828",
-                    color: "#fff",
+                    background: assessmentComposeRunning ? "var(--border-strong)" : "var(--destructive)",
+                    color: "var(--background)",
                     border: "none",
                     padding: "4px 14px",
                     fontSize: "12px",
@@ -1122,8 +1122,8 @@ export default function ResultsPanel({
                     onClick={onCancelCompose}
                     style={{
                       fontWeight: 600,
-                      background: "#c62828",
-                      color: "#fff",
+                      background: "var(--destructive)",
+                      color: "var(--background)",
                       border: "none",
                       padding: "4px 12px",
                       fontSize: "12px",
@@ -1141,7 +1141,7 @@ export default function ResultsPanel({
                   gap: 2,
                   marginBottom: 12,
                   paddingBottom: 8,
-                  borderBottom: "2px solid #e0e0e0",
+                  borderBottom: "2px solid var(--border)",
                   flexShrink: 0,
                 }}
               >
@@ -1167,11 +1167,11 @@ export default function ResultsPanel({
                     fontSize: "13px",
                   };
                   if (isCreatedResultTab) {
-                    tabStyle.background = isActive ? "#c62828" : isCreated ? "#ffcdd2" : "#e0e0e0";
-                    tabStyle.color = isActive ? "#fff" : isCreated ? "#b71c1c" : "#999";
+                    tabStyle.background = isActive ? "var(--destructive)" : isCreated ? "var(--destructive-border)" : "var(--border)";
+                    tabStyle.color = isActive ? "var(--background)" : isCreated ? "var(--destructive-text)" : "var(--subtle-foreground)";
                   } else {
-                    tabStyle.background = isActive ? "#1b5e20" : hasData ? "#e8e8e8" : "#e0e0e0";
-                    tabStyle.color = isActive ? "#fff" : hasData ? "#555" : "#999";
+                    tabStyle.background = isActive ? "var(--success-text)" : hasData ? "var(--secondary)" : "var(--border)";
+                    tabStyle.color = isActive ? "var(--background)" : hasData ? "var(--muted-foreground)" : "var(--subtle-foreground)";
                   }
                   return (
                     <button
@@ -1194,18 +1194,18 @@ export default function ResultsPanel({
                       {/* Edit instruction block */}
                       <div style={{
                         flexShrink: 0, marginBottom: 8,
-                        border: "1px solid #1b5e20", borderRadius: 6, overflow: "hidden",
+                        border: "1px solid var(--success-text)", borderRadius: 6, overflow: "hidden",
                       }}>
                         <div style={{
-                          background: "#1b5e20", color: "#fff",
+                          background: "var(--success-text)", color: "var(--background)",
                           padding: "5px 10px", fontSize: 11, fontWeight: 600,
                         }}>
                           指示による全体所感の編集
                         </div>
                         <div style={{ padding: "8px 10px" }}>
                           <div style={{
-                            fontSize: "11px", color: "#2e7d32", marginBottom: 6, lineHeight: 1.5,
-                            background: "#e8f5e9", padding: "6px 8px", borderRadius: 3,
+                            fontSize: "11px", color: "var(--success)", marginBottom: 6, lineHeight: 1.5,
+                            background: "var(--success-soft)", padding: "6px 8px", borderRadius: 3,
                             fontWeight: 500,
                           }}>
                             ※ この機能は既存の全体所感の文章を指示に従って修正するものです。新しい情報を外部から取得することはできません。表現の調整、文章の並べ替え、文言の修正などにご利用ください。
@@ -1216,7 +1216,7 @@ export default function ResultsPanel({
                             placeholder="例: 新規性に関する記述をもっと強調してください / 全体的に肯定的なトーンに修正してください"
                             style={{
                               width: "100%", height: 60, fontSize: "12px",
-                              lineHeight: 1.5, padding: 6, border: "1px solid #ccc",
+                              lineHeight: 1.5, padding: 6, border: "1px solid var(--border-strong)",
                               borderRadius: 4, resize: "vertical", fontFamily: "inherit",
                               boxSizing: "border-box",
                             }}
@@ -1228,8 +1228,8 @@ export default function ResultsPanel({
                               style={{
                                 fontSize: "12px", height: "26px", padding: "2px 16px",
                                 fontWeight: 600,
-                                background: editReflectRunning ? "#ccc" : "#1b5e20",
-                                color: "#fff", border: "none", borderRadius: 4,
+                                background: editReflectRunning ? "var(--border-strong)" : "var(--success-text)",
+                                color: "var(--background)", border: "none", borderRadius: 4,
                                 cursor: "pointer",
                               }}
                             >
@@ -1245,23 +1245,23 @@ export default function ResultsPanel({
                         return (<>
                       <div style={{
                         flex: 1, marginTop: 4,
-                        border: `2px solid ${giChecked ? "#1b5e20" : "#e0e0e0"}`,
+                        border: `2px solid ${giChecked ? "var(--success-text)" : "var(--border)"}`,
                         borderRadius: 8, overflow: "hidden",
-                        backgroundColor: giChecked ? "#e8f5e9" : "#fff",
+                        backgroundColor: giChecked ? "var(--success-soft)" : "var(--background)",
                         transition: "border-color 0.15s, background-color 0.15s",
                         minHeight: 0, display: "flex", flexDirection: "column",
                       }}>
                         <div style={{
                           display: "flex", alignItems: "center", gap: 8,
                           padding: "8px 12px",
-                          background: giChecked ? "#c8e6c9" : "#f5f5f5",
-                          borderBottom: "1px solid #e0e0e0",
+                          background: giChecked ? "var(--success-soft-strong)" : "var(--surface-subtle)",
+                          borderBottom: "1px solid var(--border)",
                           flexShrink: 0,
                         }}>
                           <label style={{
                             display: "flex", alignItems: "center", gap: 6,
                             cursor: "pointer", fontSize: "13px",
-                            fontWeight: 700, color: "#333",
+                            fontWeight: 700, color: "var(--foreground)",
                           }}>
                             <input
                               type="checkbox"
@@ -1271,10 +1271,10 @@ export default function ResultsPanel({
                             />
                             全体所感
                           </label>
-                          <span style={{ fontSize: "10px", color: "#888", marginLeft: 4 }}>
+                          <span style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginLeft: 4 }}>
                             General Impressions
                           </span>
-                          <span style={{ fontSize: "11px", color: "#333", marginLeft: "auto" }}>
+                          <span style={{ fontSize: "11px", color: "var(--foreground)", marginLeft: "auto" }}>
                             {giChecked ? "修正提案に使用されます" : "修正提案に使用されません"}
                           </span>
                         </div>
@@ -1282,29 +1282,29 @@ export default function ResultsPanel({
                           {hasResultJa && parsedResult ? (
                             <div style={{ display: "flex", gap: 6, padding: 8 }}>
                               <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: "9px", color: "#888", marginBottom: 3 }}>EN</div>
+                                <div style={{ fontSize: "9px", color: "var(--subtle-foreground)", marginBottom: 3 }}>EN</div>
                                 <div className="novelty-md"
                                   dangerouslySetInnerHTML={{ __html: renderMarkdown(parsedResult.en) }}
-                                  style={{ padding: 8, background: "#f8f8f8", border: "1px solid #e0e0e0", borderRadius: 3, lineHeight: 1.5, fontSize: viewerFontSize }} />
+                                  style={{ padding: 8, background: "var(--surface-toolbar)", border: "1px solid var(--border)", borderRadius: 3, lineHeight: 1.5, fontSize: viewerFontSize }} />
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: "9px", color: "#888", marginBottom: 3 }}>日本語</div>
+                                <div style={{ fontSize: "9px", color: "var(--subtle-foreground)", marginBottom: 3 }}>日本語</div>
                                 <div className="novelty-md"
                                   dangerouslySetInnerHTML={{ __html: renderMarkdown(parsedResult.ja) }}
-                                  style={{ padding: 8, background: "#fef9e7", border: "1px solid #e0e0e0", borderRadius: 3, lineHeight: 1.5, fontSize: viewerFontSize }} />
+                                  style={{ padding: 8, background: "var(--warning-soft)", border: "1px solid var(--border)", borderRadius: 3, lineHeight: 1.5, fontSize: viewerFontSize }} />
                               </div>
                             </div>
                           ) : (
                             <div className="novelty-md"
                               dangerouslySetInnerHTML={{ __html: renderMarkdown(resultFileContent) }}
-                              style={{ padding: 8, background: "#fafafa", lineHeight: 1.5, fontSize: viewerFontSize }} />
+                              style={{ padding: 8, background: "var(--surface-toolbar)", lineHeight: 1.5, fontSize: viewerFontSize }} />
                           )}
                         </div>
                       </div>
                       </>)} )()}
                       </>
                   ) : (
-                    <div style={{ padding: 40, color: "#aaa", fontSize: "13px", textAlign: "center" }}>
+                    <div style={{ padding: 40, color: "var(--disabled-foreground)", fontSize: "13px", textAlign: "center" }}>
                       まだ全体所感が作成されていません。「全体所感」ボタンを押して作成してください。
                     </div>
                   )}
@@ -1318,7 +1318,7 @@ export default function ResultsPanel({
                     marginBottom: 8,
                     fontSize: "12px",
                     fontWeight: 600,
-                    color: "#555",
+                    color: "var(--muted-foreground)",
                   }}>
                     自由記述 — 全体所感に含めたい任意の文章を入力してください
                   </div>
@@ -1332,7 +1332,7 @@ export default function ResultsPanel({
                       padding: 12,
                       fontSize: viewerFontSize,
                       lineHeight: 1.7,
-                      border: "1px solid #ccc",
+                      border: "1px solid var(--border-strong)",
                       borderRadius: 6,
                       resize: "none",
                       fontFamily: "inherit",
@@ -1346,7 +1346,7 @@ export default function ResultsPanel({
                 <div style={{
                   marginBottom: 12,
                   flexShrink: 0,
-                  border: "1px solid #e0e0e0",
+                  border: "1px solid var(--border)",
                   borderRadius: 8,
                   overflow: "hidden",
                 }}>
@@ -1355,13 +1355,13 @@ export default function ResultsPanel({
                     display: "flex",
                     alignItems: "center",
                     padding: "8px 12px",
-                    background: "#fafafa",
-                    borderBottom: "1px solid #eee",
+                    background: "var(--surface-toolbar)",
+                    borderBottom: "1px solid var(--secondary)",
                   }}>
                     <span style={{
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "#333",
+                      color: "var(--foreground)",
                       letterSpacing: "0.01em",
                     }}>
                       {section.label_ja}
@@ -1369,7 +1369,7 @@ export default function ResultsPanel({
                     <span style={{
                       fontSize: "11px",
                       fontWeight: 400,
-                      color: "#999",
+                      color: "var(--subtle-foreground)",
                       marginLeft: 8,
                     }}>
                       {section.label_en}
@@ -1383,7 +1383,7 @@ export default function ResultsPanel({
                       <span style={{
                         fontSize: "11px",
                         fontWeight: 600,
-                        color: "#666",
+                        color: "var(--muted-foreground)",
                         minWidth: 42,
                         textTransform: "uppercase",
                         letterSpacing: "0.04em",
@@ -1400,9 +1400,9 @@ export default function ResultsPanel({
                               style={{
                                 padding: "4px 14px",
                                 fontWeight: active ? 600 : 400,
-                                background: active ? "#1565c0" : "#fff",
-                                color: active ? "#fff" : "#666",
-                                border: `1px solid ${active ? "#1565c0" : "#d0d0d0"}`,
+                                background: active ? "var(--primary-text)" : "var(--background)",
+                                color: active ? "var(--background)" : "var(--muted-foreground)",
+                                border: `1px solid ${active ? "var(--primary-text)" : "var(--border-strong)"}`,
                                 borderRadius: i === 0 ? "5px 0 0 5px"
                                           : i === total - 1 ? "0 5px 5px 0"
                                           : "0",
@@ -1426,7 +1426,7 @@ export default function ResultsPanel({
                       <span style={{
                         fontSize: "11px",
                         fontWeight: 600,
-                        color: "#666",
+                        color: "var(--muted-foreground)",
                         minWidth: 42,
                         textTransform: "uppercase",
                         letterSpacing: "0.04em",
@@ -1442,9 +1442,9 @@ export default function ResultsPanel({
                               style={{
                                 padding: "4px 10px",
                                 fontWeight: active ? 600 : 400,
-                                background: active ? "#6a1b9a" : "#fff",
-                                color: active ? "#fff" : "#666",
-                                border: `1px solid ${active ? "#6a1b9a" : "#d0d0d0"}`,
+                                background: active ? "var(--purple)" : "var(--background)",
+                                color: active ? "var(--background)" : "var(--muted-foreground)",
+                                border: `1px solid ${active ? "var(--purple)" : "var(--border-strong)"}`,
                                 borderRadius: i === 0 ? "5px 0 0 5px"
                                           : i === toneOptions.length - 1 ? "0 5px 5px 0"
                                           : "0",
@@ -1471,8 +1471,8 @@ export default function ResultsPanel({
                         disabled={!hasProject || assessmentCandidatesRunning || assessmentComposeRunning}
                         style={{
                           fontWeight: 600,
-                          background: assessmentCandidatesRunning ? "#bbb" : "#1565c0",
-                          color: "#fff",
+                          background: assessmentCandidatesRunning ? "var(--border-strong)" : "var(--primary-text)",
+                          color: "var(--background)",
                           border: "none",
                           padding: "5px 20px",
                           borderRadius: 5,
@@ -1496,7 +1496,7 @@ export default function ResultsPanel({
                   <div
                     style={{
                       padding: 40,
-                      color: "#aaa",
+                      color: "var(--disabled-foreground)",
                       fontSize: "13px",
                       textAlign: "center",
                     }}
@@ -1512,9 +1512,9 @@ export default function ResultsPanel({
                         style={{
                           marginBottom: 12,
                           padding: 10,
-                          border: `2px solid ${isSelected ? "#1b5e20" : "#e0e0e0"}`,
+                          border: `2px solid ${isSelected ? "var(--success-text)" : "var(--border)"}`,
                           borderRadius: 6,
-                          backgroundColor: isSelected ? "#e8f5e9" : "#fff",
+                          backgroundColor: isSelected ? "var(--success-soft)" : "var(--background)",
                           transition: "border-color 0.15s, background-color 0.15s",
                         }}
                       >
@@ -1552,8 +1552,8 @@ export default function ResultsPanel({
                                 fontWeight: 600,
                                 padding: "2px 8px",
                                 borderRadius: 3,
-                                backgroundColor: "#00695c",
-                                color: "#fff",
+                                backgroundColor: "var(--teal)",
+                                color: "var(--background)",
                               }}
                             >
                               {candidate.style.ja}
@@ -1563,7 +1563,7 @@ export default function ResultsPanel({
                             <span
                               style={{
                                 fontSize: "10px",
-                                color: "#666",
+                                color: "var(--muted-foreground)",
                                 fontFamily: "monospace",
                               }}
                             >
@@ -1580,9 +1580,9 @@ export default function ResultsPanel({
                             disabled={assessmentCandidatesRunning || assessmentComposeRunning}
                             style={{
                               fontWeight: 500,
-                              background: "#fff",
-                              color: "#c62828",
-                              border: "1px solid #ef9a9a",
+                              background: "var(--background)",
+                              color: "var(--destructive)",
+                              border: "1px solid var(--destructive-border)",
                               padding: "3px 10px",
                               borderRadius: 4,
                               cursor: "pointer",
@@ -1590,14 +1590,14 @@ export default function ResultsPanel({
                               transition: "all 0.12s",
                             }}
                             onMouseEnter={(e) => {
-                              e.currentTarget.style.background = "#c62828";
-                              e.currentTarget.style.color = "#fff";
-                              e.currentTarget.style.borderColor = "#c62828";
+                              e.currentTarget.style.background = "var(--destructive)";
+                              e.currentTarget.style.color = "var(--background)";
+                              e.currentTarget.style.borderColor = "var(--destructive)";
                             }}
                             onMouseLeave={(e) => {
-                              e.currentTarget.style.background = "#fff";
-                              e.currentTarget.style.color = "#c62828";
-                              e.currentTarget.style.borderColor = "#ef9a9a";
+                              e.currentTarget.style.background = "var(--background)";
+                              e.currentTarget.style.color = "var(--destructive)";
+                              e.currentTarget.style.borderColor = "var(--destructive-border)";
                             }}
                           >
                             削除
@@ -1611,7 +1611,7 @@ export default function ResultsPanel({
                               style={{
                                 fontSize: "10px",
                                 fontWeight: 600,
-                                color: "#888",
+                                color: "var(--subtle-foreground)",
                                 marginBottom: 3,
                                 textTransform: "uppercase",
                               }}
@@ -1633,7 +1633,7 @@ export default function ResultsPanel({
                               style={{
                                 fontSize: "10px",
                                 fontWeight: 600,
-                                color: "#888",
+                                color: "var(--subtle-foreground)",
                                 marginBottom: 3,
                                 textTransform: "uppercase",
                               }}
@@ -1659,7 +1659,7 @@ export default function ResultsPanel({
               )}
             </div>
           ) : resultFileLoading ? (
-            <div style={{ padding: 20, color: "#888", fontSize: "13px" }}>読込中...</div>
+            <div style={{ padding: 20, color: "var(--subtle-foreground)", fontSize: "13px" }}>読込中...</div>
           ) : resultFileContent ? (
             <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
               {/* Header with file name + font size toggle + translate */}
@@ -1675,15 +1675,15 @@ export default function ResultsPanel({
                 </h3>
                 <div style={{ flex: 1 }} />
                 {/* Font size toggle */}
-                <div style={{ display: "flex", gap: 2, border: "1px solid #ccc", borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ display: "flex", gap: 2, border: "1px solid var(--border-strong)", borderRadius: 4, overflow: "hidden" }}>
                   {([11, 13, 15] as const).map(size => (
                     <button key={size}
                       onClick={() => onViewerFontSizeChange(size)}
                       style={{
                         fontSize: 11, height: 24, padding: "0 8px",
                         border: "none", borderRadius: 0,
-                        background: viewerFontSize === size ? "#1b5e20" : "#f5f5f5",
-                        color: viewerFontSize === size ? "#fff" : "#555",
+                        background: viewerFontSize === size ? "var(--success-text)" : "var(--surface-subtle)",
+                        color: viewerFontSize === size ? "var(--background)" : "var(--muted-foreground)",
                         cursor: "pointer", fontWeight: viewerFontSize === size ? 600 : 400,
                       }}
                     >
@@ -1718,18 +1718,18 @@ export default function ResultsPanel({
               {selectedResultFile === "Review_comments.md" && (
                 <div style={{
                   flexShrink: 0, marginBottom: 8,
-                  border: "1px solid #1b5e20", borderRadius: 6, overflow: "hidden",
+                  border: "1px solid var(--success-text)", borderRadius: 6, overflow: "hidden",
                 }}>
                   <div style={{
-                    background: "#1b5e20", color: "#fff",
+                    background: "var(--success-text)", color: "var(--background)",
                     padding: "5px 10px", fontSize: 11, fontWeight: 600,
                   }}>
                     採否決定の生成
                   </div>
                   <div style={{ padding: "8px 10px" }}>
                     <div style={{
-                      fontSize: "11px", color: "#2e7d32", marginBottom: 6, lineHeight: 1.5,
-                      background: "#e8f5e9", padding: "6px 8px", borderRadius: 3,
+                      fontSize: "11px", color: "var(--success)", marginBottom: 6, lineHeight: 1.5,
+                      background: "var(--success-soft)", padding: "6px 8px", borderRadius: 3,
                       fontWeight: 500,
                     }}>
                       ※ 原稿チェック（構成・表現・方法統計・論理主張・図表・倫理利益相反）および
@@ -1742,8 +1742,8 @@ export default function ResultsPanel({
                         style={{
                           fontSize: "12px", height: "26px", padding: "2px 16px",
                           fontWeight: 600,
-                          background: verdictGenerating ? "#ccc" : "#1b5e20",
-                          color: "#fff", border: "none", borderRadius: 4,
+                          background: verdictGenerating ? "var(--border-strong)" : "var(--success-text)",
+                          color: "var(--background)", border: "none", borderRadius: 4,
                           cursor: "pointer",
                         }}
                       >
@@ -1757,10 +1757,10 @@ export default function ResultsPanel({
               {savedDist && (
                 <div style={{
                   flexShrink: 0, marginBottom: 12,
-                  border: `2px solid ${selectedVerdictChoice ? "#1b5e20" : "#1b5e20"}`, borderRadius: 8, overflow: "hidden",
+                  border: `2px solid ${selectedVerdictChoice ? "var(--success-text)" : "var(--success-text)"}`, borderRadius: 8, overflow: "hidden",
                 }}>
                   <div style={{
-                    background: "#1b5e20", color: "#fff",
+                    background: "var(--success-text)", color: "var(--background)",
                     padding: "8px 12px",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     position: "relative",
@@ -1770,10 +1770,10 @@ export default function ResultsPanel({
                     </div>
                     {selectedVerdictChoice && (
                       <div style={{
-                        fontSize: 15, fontWeight: 800, color: "#1b5e20",
-                        background: "#fff", borderRadius: 6,
+                        fontSize: 15, fontWeight: 800, color: "var(--success-text)",
+                        background: "var(--background)", borderRadius: 6,
                         padding: "4px 14px",
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                        boxShadow: "0 2px 8px var(--shadow-color)",
                         letterSpacing: "0.02em",
                       }}>
                         Verdict: {selectedVerdictChoice}
@@ -1784,10 +1784,10 @@ export default function ResultsPanel({
                     {savedDist.map(({ verdict, percent }) => {
                       const isSelected = selectedVerdictChoice === verdict;
                       const barColor =
-                        verdict === "Accept" ? "#2e7d32" :
-                        verdict === "Minor Revision" ? "#1565c0" :
-                        verdict === "Major Revision" ? "#e65100" :
-                        "#c62828";
+                        verdict === "Accept" ? "var(--success)" :
+                        verdict === "Minor Revision" ? "var(--primary-text)" :
+                        verdict === "Major Revision" ? "var(--warning-hover)" :
+                        "var(--destructive)";
                       return (
                         <div
                           key={verdict}
@@ -1798,20 +1798,20 @@ export default function ResultsPanel({
                           style={{
                             display: "flex", alignItems: "center", gap: 10,
                             padding: "8px 10px", marginBottom: 6,
-                            border: isSelected ? "2px solid #1b5e20" : "1px solid #e0e0e0",
+                            border: isSelected ? "2px solid var(--success-text)" : "1px solid var(--border)",
                             borderRadius: 6,
                             cursor: "pointer", transition: "background 0.12s",
-                            background: isSelected ? "#e8f5e9" : "#fff",
+                            background: isSelected ? "var(--success-soft)" : "var(--background)",
                           }}
                         >
                           <span style={{
-                            fontSize: 13, fontWeight: 700, color: isSelected ? "#1b5e20" : "#333",
+                            fontSize: 13, fontWeight: 700, color: isSelected ? "var(--success-text)" : "var(--foreground)",
                             minWidth: 130,
                           }}>
                             {isSelected ? "✓ " : ""}{verdict}
                           </span>
                           <div style={{
-                            flex: 1, height: 22, background: "#f0f0f0",
+                            flex: 1, height: 22, background: "var(--secondary)",
                             borderRadius: 4, overflow: "hidden",
                           }}>
                             <div style={{
@@ -1824,14 +1824,14 @@ export default function ResultsPanel({
                             }}>
                               {percent > 15 && (
                                 <span style={{
-                                  fontSize: 10, fontWeight: 700, color: "#fff",
+                                  fontSize: 10, fontWeight: 700, color: "var(--background)",
                                 }}>{percent}%</span>
                               )}
                             </div>
                           </div>
                           {percent <= 15 && (
                             <span style={{
-                              fontSize: 11, fontWeight: 600, color: "#666",
+                              fontSize: 11, fontWeight: 600, color: "var(--muted-foreground)",
                               minWidth: 32, textAlign: "right",
                             }}>{percent}%</span>
                           )}
@@ -1848,15 +1848,15 @@ export default function ResultsPanel({
                           style={{
                             fontSize: "12px", height: "26px", padding: "2px 16px",
                             fontWeight: 600,
-                            background: verdictDetailGenerating ? "#ccc" : "#1565c0",
-                            color: "#fff", border: "none", borderRadius: 4,
+                            background: verdictDetailGenerating ? "var(--border-strong)" : "var(--primary-text)",
+                            color: "var(--background)", border: "none", borderRadius: 4,
                             cursor: "pointer",
                           }}
                         >
                           {verdictDetailGenerating ? "生成中..." : "理由等を生成"}
                         </button>
                       ) : (
-                        <span style={{ fontSize: 10, color: "#888" }}>
+                        <span style={{ fontSize: 10, color: "var(--subtle-foreground)" }}>
                           クリックで判定を確定します。確定後に「理由等を生成」で続けてください。
                         </span>
                       )}
@@ -1875,10 +1875,10 @@ export default function ResultsPanel({
                       key={card.key}
                       style={{
                         marginBottom: 12,
-                        border: `2px solid ${checked ? "#1b5e20" : "#e0e0e0"}`,
+                        border: `2px solid ${checked ? "var(--success-text)" : "var(--border)"}`,
                         borderRadius: 8,
                         overflow: "hidden",
-                        backgroundColor: checked ? "#e8f5e9" : "#fff",
+                        backgroundColor: checked ? "var(--success-soft)" : "var(--background)",
                         transition: "border-color 0.15s, background-color 0.15s",
                       }}
                     >
@@ -1888,8 +1888,8 @@ export default function ResultsPanel({
                           alignItems: "center",
                           gap: 8,
                           padding: "8px 12px",
-                          background: checked ? "#c8e6c9" : "#f5f5f5",
-                          borderBottom: "1px solid #e0e0e0",
+                          background: checked ? "var(--success-soft-strong)" : "var(--surface-subtle)",
+                          borderBottom: "1px solid var(--border)",
                         }}
                       >
                         <label
@@ -1900,7 +1900,7 @@ export default function ResultsPanel({
                             cursor: "pointer",
                             fontSize: "13px",
                             fontWeight: 700,
-                            color: "#333",
+                            color: "var(--foreground)",
                           }}
                         >
                           <input
@@ -1911,27 +1911,27 @@ export default function ResultsPanel({
                           />
                           {card.cardLabel}
                         </label>
-                        <span style={{ fontSize: "10px", color: "#888", marginLeft: 4 }}>
+                        <span style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginLeft: 4 }}>
                           {card.cardSubtitle}
                         </span>
-                        <span style={{ fontSize: "11px", color: "#333", marginLeft: "auto" }}>
+                        <span style={{ fontSize: "11px", color: "var(--foreground)", marginLeft: "auto" }}>
                           {checked ? "修正提案に使用されます" : "修正提案に使用されません"}
                         </span>
                       </div>
                       {hasJa ? (
                         <div style={{ display: "flex", gap: 8, padding: "10px 12px" }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>EN</div>
+                            <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>EN</div>
                             <div className="novelty-md"
                               dangerouslySetInnerHTML={{ __html: renderMarkdown(card.contentEn) }}
-                              style={{ padding: 10, background: "#f8f8f8", border: "1px solid #e0e0e0", borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize }}
+                              style={{ padding: 10, background: "var(--surface-toolbar)", border: "1px solid var(--border)", borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize }}
                             />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>日本語</div>
+                            <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>日本語</div>
                             <div className="novelty-md"
                               dangerouslySetInnerHTML={{ __html: renderMarkdown(card.contentJa) }}
-                              style={{ padding: 10, background: "#fef9e7", border: "1px solid #e0e0e0", borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize }}
+                              style={{ padding: 10, background: "var(--warning-soft)", border: "1px solid var(--border)", borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize }}
                             />
                           </div>
                         </div>
@@ -1939,7 +1939,7 @@ export default function ResultsPanel({
                         <div style={{ padding: "10px 12px" }}>
                           <div className="novelty-md"
                             dangerouslySetInnerHTML={{ __html: renderMarkdown(card.contentEn) }}
-                            style={{ padding: 10, background: "#fafafa", border: "1px solid #e0e0e0", borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize }}
+                            style={{ padding: 10, background: "var(--surface-toolbar)", border: "1px solid var(--border)", borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize }}
                           />
                         </div>
                       )}
@@ -1952,12 +1952,12 @@ export default function ResultsPanel({
                 {selectedResultFile === "Review_comments.md" && (
                   <div style={{
                     flexShrink: 0, marginBottom: 12,
-                    border: "1px solid #1b5e20", borderRadius: 6, overflow: "hidden",
+                    border: "1px solid var(--success-text)", borderRadius: 6, overflow: "hidden",
                   }}>
                     <div
                       onClick={() => setShowVerdictEdit(!showVerdictEdit)}
                       style={{
-                        background: "#1b5e20", color: "#fff",
+                        background: "var(--success-text)", color: "var(--background)",
                         padding: "5px 10px", fontSize: 11, fontWeight: 600,
                         cursor: "pointer", display: "flex", alignItems: "center", gap: 4,
                         userSelect: "none",
@@ -1968,8 +1968,8 @@ export default function ResultsPanel({
                     {showVerdictEdit && (
                       <div style={{ padding: "8px 10px" }}>
                         <div style={{
-                          fontSize: "11px", color: "#2e7d32", marginBottom: 6, lineHeight: 1.5,
-                          background: "#e8f5e9", padding: "6px 8px", borderRadius: 3,
+                          fontSize: "11px", color: "var(--success)", marginBottom: 6, lineHeight: 1.5,
+                          background: "var(--success-soft)", padding: "6px 8px", borderRadius: 3,
                           fontWeight: 500,
                         }}>
                           ※ 原稿チェック全セクションの結果を参照して、Reasoning / Key Strengths / Key Concerns を修正します。投稿準備状況の判定は変更されません。
@@ -1980,7 +1980,7 @@ export default function ResultsPanel({
                           placeholder="例: 論理・主張の問題をより重視してReasoningを修正 / Key Concernsに表現の問題を追加 / Key Strengthsをより具体的に"
                           style={{
                             width: "100%", height: 60, fontSize: "12px",
-                            lineHeight: 1.5, padding: 6, border: "1px solid #ccc",
+                            lineHeight: 1.5, padding: 6, border: "1px solid var(--border-strong)",
                             borderRadius: 4, resize: "vertical", fontFamily: "inherit",
                             boxSizing: "border-box",
                           }}
@@ -1992,8 +1992,8 @@ export default function ResultsPanel({
                             style={{
                               fontSize: "12px", height: "26px", padding: "2px 16px",
                               fontWeight: 600,
-                              background: verdictEditRunning ? "#ccc" : "#1b5e20",
-                              color: "#fff", border: "none", borderRadius: 4,
+                              background: verdictEditRunning ? "var(--border-strong)" : "var(--success-text)",
+                              color: "var(--background)", border: "none", borderRadius: 4,
                               cursor: "pointer",
                             }}
                           >
@@ -2014,23 +2014,23 @@ export default function ResultsPanel({
               })() : hasResultJa && parsedResult ? (
                 <div style={{ display: "flex", gap: 8, flex: 1, minHeight: 0 }}>
                   <div style={{ flex: 1, minWidth: 0, overflowY: "auto" }}>
-                    <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>EN</div>
+                    <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>EN</div>
                     <div
                       className="novelty-md"
                       dangerouslySetInnerHTML={{ __html: renderMarkdown(parsedResult.en) }}
                       style={{
-                        padding: 12, background: "#f8f8f8", border: "1px solid #e0e0e0",
+                        padding: 12, background: "var(--surface-toolbar)", border: "1px solid var(--border)",
                         borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize,
                       }}
                     />
                   </div>
                   <div style={{ flex: 1, minWidth: 0, overflowY: "auto" }}>
-                    <div style={{ fontSize: "10px", color: "#888", marginBottom: 4 }}>日本語</div>
+                    <div style={{ fontSize: "10px", color: "var(--subtle-foreground)", marginBottom: 4 }}>日本語</div>
                     <div
                       className="novelty-md"
                       dangerouslySetInnerHTML={{ __html: renderMarkdown(parsedResult.ja) }}
                       style={{
-                        padding: 12, background: "#fef9e7", border: "1px solid #e0e0e0",
+                        padding: 12, background: "var(--warning-soft)", border: "1px solid var(--border)",
                         borderRadius: 4, lineHeight: 1.6, fontSize: viewerFontSize,
                       }}
                     />
@@ -2045,8 +2045,8 @@ export default function ResultsPanel({
                     lineHeight: 1.6,
                     flex: 1,
                     overflowY: "auto",
-                    background: "#fafafa",
-                    border: "1px solid #e0e0e0",
+                    background: "var(--surface-toolbar)",
+                    border: "1px solid var(--border)",
                     borderRadius: 6,
                     padding: 12,
                   }}
@@ -2067,7 +2067,7 @@ export default function ResultsPanel({
             >
               {/* Empty-state toolbar */}
               <div style={{
-                border: "1px solid #e0e0e0",
+                border: "1px solid var(--border)",
                 borderRadius: 8,
                 overflow: "hidden",
                 width: "100%",
@@ -2075,11 +2075,11 @@ export default function ResultsPanel({
               }}>
                 <div style={{
                   padding: "14px 16px",
-                  background: "#fafafa",
-                  borderBottom: "1px solid #eee",
+                  background: "var(--surface-toolbar)",
+                  borderBottom: "1px solid var(--secondary)",
                   textAlign: "center",
                 }}>
-                  <span style={{ fontSize: "13px", fontWeight: 600, color: "#555" }}>
+                  <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--muted-foreground)" }}>
                     全体所感の候補を生成
                   </span>
                 </div>
@@ -2092,7 +2092,7 @@ export default function ResultsPanel({
                   {/* 内容 */}
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{
-                      fontSize: "11px", fontWeight: 600, color: "#666",
+                      fontSize: "11px", fontWeight: 600, color: "var(--muted-foreground)",
                       minWidth: 42, textTransform: "uppercase", letterSpacing: "0.04em",
                     }}>内容</span>
                     <div style={{ display: "flex", gap: 0, flexWrap: "wrap" }}>
@@ -2106,9 +2106,9 @@ export default function ResultsPanel({
                             style={{
                               padding: "5px 16px",
                               fontWeight: active ? 600 : 400,
-                              background: active ? "#1565c0" : "#fff",
-                              color: active ? "#fff" : "#666",
-                              border: `1px solid ${active ? "#1565c0" : "#d0d0d0"}`,
+                              background: active ? "var(--primary-text)" : "var(--background)",
+                              color: active ? "var(--background)" : "var(--muted-foreground)",
+                              border: `1px solid ${active ? "var(--primary-text)" : "var(--border-strong)"}`,
                               borderRadius: i === 0 ? "5px 0 0 5px"
                                         : i === focusOptions.length - 1 ? "0 5px 5px 0"
                                         : "0",
@@ -2135,8 +2135,8 @@ export default function ResultsPanel({
                       disabled={!hasProject || assessmentCandidatesRunning}
                       style={{
                         fontWeight: 600,
-                        background: assessmentCandidatesRunning ? "#bbb" : "#1b5e20",
-                        color: "#fff",
+                        background: assessmentCandidatesRunning ? "var(--border-strong)" : "var(--success-text)",
+                        color: "var(--background)",
                         border: "none",
                         padding: "6px 24px",
                         borderRadius: 5,
@@ -2152,8 +2152,8 @@ export default function ResultsPanel({
                         onClick={onCancelCandidates}
                         style={{
                           fontWeight: 600,
-                          background: "#c62828",
-                          color: "#fff",
+                          background: "var(--destructive)",
+                          color: "var(--background)",
                           border: "none",
                           padding: "6px 16px",
                           borderRadius: 5,

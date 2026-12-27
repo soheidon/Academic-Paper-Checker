@@ -764,7 +764,7 @@ function ReferenceCard({
       {(tabKey === "unmatched" || tabKey === "repaired" || tabKey === "googlebooks" ||
         tabKey === "suspicious") &&
         llm && llm.confidence && (
-        <div className="ref-card-section" style={{ borderTop: "2px solid #0078d4", paddingTop: 8, marginTop: 4 }}>
+        <div className="ref-card-section" style={{ borderTop: "2px solid var(--primary)", paddingTop: 8, marginTop: 4 }}>
           <AcceptLlmCandidateButton
             referenceId={card.reference_id}
             confidence={llm.confidence}
