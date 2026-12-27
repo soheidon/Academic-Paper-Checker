@@ -63,13 +63,14 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   // Phase 5A: LLM client & core review checks
   "test-llm",
   "run-check",
-  // Phase 5B: solution suggestion, verdict, & re-evaluate commands
+  // Phase 5B: solution suggestion, verdict, & re-evaluate commands (complete)
   "suggest-solution",
   "generate-verdict",
   "generate-verdict-detail",
   "edit-verdict",
   "re-evaluate",
   "overall-assessment-compose",
+  "overall-assessment-candidates",
   // Phase 5C: translation & result edit commands (complete)
   "translate-check-result",
   "translate-external-check",
@@ -78,11 +79,30 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "edit-result-content",
   "translate-sections-ja",
   "translate-novelty-content",
-  // Phase 5E (partial): novelty commands
+  // Phase 5D: journal profile & LLM citation helpers (complete)
+  "generate-journal-profile",
+  "generate-llm-search-suggestions",
+  "generate-llm-reference-flags",
+  "repair-references-llm",
+  "resolve-journals-llm",
+  "search-references-llm",
+  "search-single-reference-llm",
+  // Phase 5E: novelty commands (complete)
   "novelty-deep-research-prompt",
   "novelty-journal-search-prompt",
   "novelty-summarize",
   "novelty-journal-search-translate",
+  "novelty-merge-research",
+  "novelty-assess",
+  "novelty-achievement",
+  "novelty-review-comment-candidates",
+  "novelty-review-comment-compose",
+  "novelty-review-comment-auto",
+  "novelty-review-journal-fit",
+  "novelty-review-universal",
+  "novelty-review-journal-tier",
+  "novelty-find-journals",
+  "novelty-journal-search-parse",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */

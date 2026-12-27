@@ -637,6 +637,183 @@ fn main() {
                 temperature,
             );
         }
+        Commands::NoveltyMergeResearch {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_merge_research(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+            );
+        }
+        Commands::NoveltyAssess {
+            project,
+            target_journal,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_assess(
+                &project,
+                &target_journal,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+            );
+        }
+        Commands::NoveltyAchievement {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_achievement(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+            );
+        }
+        Commands::NoveltyReviewCommentCandidates {
+            project, slot, provider, base_url, model, api_key, api_key_env, thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_review_comment_candidates(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), thinking_enabled,
+            );
+        }
+        Commands::NoveltyReviewCommentCompose {
+            project, slot, provider, base_url, model, api_key, api_key_env, language, selected_ids, thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_review_comment_compose(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), &language, &selected_ids, thinking_enabled,
+            );
+        }
+        Commands::NoveltyReviewCommentAuto {
+            project, slot, provider, base_url, model, api_key, api_key_env, language, thinking_enabled,
+        } => {
+            lib::commands::novelty::cmd_novelty_review_comment_auto(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), &language, thinking_enabled,
+            );
+        }
+        Commands::NoveltyReviewJournalFit {
+            project, slot, provider, base_url, model, api_key, api_key_env, thinking_enabled, temperature,
+        } => {
+            lib::commands::novelty::cmd_novelty_review_journal_fit(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), thinking_enabled, temperature,
+            );
+        }
+        Commands::NoveltyReviewUniversal {
+            project, slot, provider, base_url, model, api_key, api_key_env, thinking_enabled, temperature,
+        } => {
+            lib::commands::novelty::cmd_novelty_review_universal(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), thinking_enabled, temperature,
+            );
+        }
+        Commands::NoveltyReviewJournalTier {
+            project, slot, provider, base_url, model, api_key, api_key_env, thinking_enabled, temperature,
+        } => {
+            lib::commands::novelty::cmd_novelty_review_journal_tier(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), thinking_enabled, temperature,
+            );
+        }
+        Commands::NoveltyFindJournals {
+            project, slot, provider, base_url, model, api_key, api_key_env, thinking_enabled, temperature,
+        } => {
+            lib::commands::novelty::cmd_novelty_find_journals(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), thinking_enabled, temperature,
+            );
+        }
+        Commands::NoveltyJournalSearchParse {
+            project, slot, provider, base_url, model, api_key, api_key_env, thinking_enabled, temperature,
+        } => {
+            lib::commands::novelty::cmd_novelty_journal_search_parse(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), thinking_enabled, temperature,
+            );
+        }
+        Commands::OverallAssessmentCandidates {
+            project, slot, provider, base_url, model, api_key, api_key_env, temperature, thinking_enabled, volume, section, focus, tone,
+        } => {
+            lib::commands::llm_verdict::cmd_overall_assessment_candidates(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), temperature, thinking_enabled, &volume, section.as_deref(), &focus, &tone,
+            );
+        }
+        Commands::GenerateJournalProfile {
+            project, slot, provider, base_url, model, api_key, api_key_env, journal_name, journal_url, article_type,
+        } => {
+            lib::commands::llm_citations::cmd_generate_journal_profile(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(), &journal_name, &journal_url, &article_type,
+            );
+        }
+        Commands::GenerateLlmSearchSuggestions {
+            project, slot, provider, base_url, model, api_key, api_key_env,
+        } => {
+            lib::commands::llm_citations::cmd_generate_llm_search_suggestions(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
+            );
+        }
+        Commands::GenerateLlmReferenceFlags {
+            project, slot, provider, base_url, model, api_key, api_key_env,
+        } => {
+            lib::commands::llm_citations::cmd_generate_llm_reference_flags(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
+            );
+        }
+        Commands::RepairReferencesLlm {
+            project, slot, provider, base_url, model, api_key, api_key_env,
+        } => {
+            lib::commands::llm_citations::cmd_repair_references_llm(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
+            );
+        }
+        Commands::ResolveJournalsLlm {
+            project, slot, provider, base_url, model, api_key, api_key_env,
+        } => {
+            lib::commands::llm_citations::cmd_resolve_journals_llm(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
+            );
+        }
+        Commands::SearchReferencesLlm {
+            project, slot, provider, base_url, model, api_key, api_key_env,
+        } => {
+            lib::commands::llm_citations::cmd_search_references_llm(
+                &project, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
+            );
+        }
+        Commands::SearchSingleReferenceLlm {
+            project, reference_id, slot, provider, base_url, model, api_key, api_key_env,
+        } => {
+            lib::commands::llm_citations::cmd_search_single_reference_llm(
+                &project, &reference_id, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
+            );
+        }
     }
 }
 

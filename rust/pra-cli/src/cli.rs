@@ -921,4 +921,428 @@ pub enum Commands {
         #[arg(long)]
         temperature: Option<f64>,
     },
+
+    /// Merge two Deep Research results (A and B) via LLM.
+    NoveltyMergeResearch {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Assess novelty using Deep Research results and journal profile.
+    NoveltyAssess {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "target-journal", default_value = "")]
+        target_journal: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Evaluate whether the manuscript actually achieves its claimed novelty.
+    NoveltyAchievement {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url", default_value = "")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Generate per-item novelty review comment candidates.
+    NoveltyReviewCommentCandidates {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Compose final novelty review comment from selected candidates.
+    NoveltyReviewCommentCompose {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long, default_value = "both")]
+        language: String,
+        #[arg(long = "selected-ids", default_value = "")]
+        selected_ids: String,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Auto-generate candidates and compose novelty review comment.
+    NoveltyReviewCommentAuto {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long, default_value = "both")]
+        language: String,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Generate journal-fit assessment for the review checks panel.
+    NoveltyReviewJournalFit {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
+
+    /// Generate universal thematic novelty assessment for the review checks panel.
+    NoveltyReviewUniversal {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
+
+    /// Generate journal tier estimation for the review checks panel.
+    NoveltyReviewJournalTier {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
+
+    /// Internal single-call LLM journal finder.
+    NoveltyFindJournals {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
+
+    /// Parse external AI journal search results (A/B merge).
+    NoveltyJournalSearchParse {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
+
+    /// Generate candidate blocks for the overall assessment.
+    OverallAssessmentCandidates {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url", default_value = "")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long, default_value_t = 0.3)]
+        temperature: f64,
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+        #[arg(long, default_value = "standard")]
+        volume: String,
+        #[arg(long)]
+        section: Option<String>,
+        #[arg(long)]
+        focus: Vec<String>,
+        #[arg(long, default_value = "neutral")]
+        tone: String,
+    },
+
+    /// Generate journal_profile.json using LLM research.
+    GenerateJournalProfile {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+        #[arg(long = "journal-name", default_value = "")]
+        journal_name: String,
+        #[arg(long = "journal-url", default_value = "")]
+        journal_url: String,
+        #[arg(long = "article-type", default_value = "Article")]
+        article_type: String,
+    },
+
+    /// Generate LLM-powered search queries for unmatched references.
+    GenerateLlmSearchSuggestions {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Generate per-reference LLM flags for later-check classification.
+    GenerateLlmReferenceFlags {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Use LLM to re-parse unmatched/suspicious reference text.
+    RepairReferencesLlm {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Use LLM to disambiguate mismatched journal names.
+    ResolveJournalsLlm {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Use LLM to identify unmatched references.
+    SearchReferencesLlm {
+        #[arg(long)]
+        project: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Use LLM to identify a single unmatched reference.
+    SearchSingleReferenceLlm {
+        #[arg(long)]
+        project: String,
+        #[arg(long = "reference-id")]
+        reference_id: String,
+        #[arg(long)]
+        slot: String,
+        #[arg(long)]
+        provider: String,
+        #[arg(long = "base-url")]
+        base_url: String,
+        #[arg(long)]
+        model: String,
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
 }

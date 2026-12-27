@@ -10,5 +10,6 @@ pub mod json_repair;
 pub mod llm_client;
 pub mod llm_prompts;
 pub mod merge;
+pub mod novelty_prompts;
 pub mod section_normalizer;
 pub mod txt_writer;

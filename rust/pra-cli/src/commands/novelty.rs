@@ -767,9 +767,1302 @@ TASK:
     );
 }
 
+/// `novelty-merge-research`: Merge two Deep Research results (A and B) via LLM.
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_merge_research(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+) {
+    let task_id = "novelty-merge-research";
+    let proj_root = Path::new(project_dir);
+    let out_dir = proj_root.join("outputs").join("novelty");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0}));
+
+    let proj_path = proj_root.join("project.json");
+    if !proj_path.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found. Run init-project first.");
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail(
+            "NO_API_KEY",
+            &format!(
+                "No API key found for slot '{}'. Provide --api-key or --api-key-env, or set PRA_LLM_KEY_{} in the environment.",
+                slot,
+                slot.to_uppercase()
+            ),
+        );
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10}));
+    let summary = read_json_required(
+        &out_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found. Run novelty-summarize first.",
+    );
+    let dr_a = fs::read_to_string(out_dir.join("deep_research_a.txt")).unwrap_or_default();
+    let dr_b = fs::read_to_string(out_dir.join("deep_research_b.txt")).unwrap_or_default();
+    let meta = {
+        let p = out_dir.join("deep_research_meta.json");
+        if p.is_file() {
+            Some(read_json_required(&p, "READ_ERROR", "deep_research_meta.json unreadable"))
+        } else {
+            None
+        }
+    };
+    let jp = {
+        let p = proj_root.join("journal_profile.json");
+        if p.is_file() {
+            Some(read_json_required(&p, "READ_ERROR", "journal_profile.json unreadable"))
+        } else {
+            None
+        }
+    };
+
+    let has_a = !dr_a.trim().is_empty();
+    let has_b = !dr_b.trim().is_empty();
+    if !has_a && !has_b {
+        emit::fail(
+            "NO_DR_RESULTS",
+            "Neither deep_research_a.txt nor deep_research_b.txt found. Save at least one Deep Research result first.",
+        );
+    }
+    let dr_count = usize::from(has_a) + usize::from(has_b);
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "llm_call", "percent": 30}));
+    let msgs = crate::novelty_prompts::build_novelty_merge_messages(
+        &summary,
+        &dr_a,
+        &dr_b,
+        meta.as_ref(),
+        jp.as_ref(),
+    );
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let res = chat_completion(&prov, &msgs, 8192, Some(0.0), 120, thinking_enabled);
+    if !res.ok {
+        log_llm_call(proj_root, task_id, slot, task_id, model, "key=provided", false, res.error.as_deref(), Some(res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed for {}: {}", slot, res.error.as_deref().unwrap_or("Unknown error")));
+    }
+
+    let raw = res.content.as_deref().unwrap_or("");
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 80}));
+    let md_path = out_dir.join("deep_research_merged.md");
+    if let Err(e) = fs::write(&md_path, raw) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", md_path.display(), e));
+    }
+
+    let mut merged_json = serde_json::Map::new();
+    merged_json.insert("raw_markdown".to_string(), json!(raw));
+    merged_json.insert("deep_research_count".to_string(), json!(dr_count));
+    if let Some(fence_pos) = raw.find("```json") {
+        let rest = &raw[fence_pos..];
+        if let Some(nl) = rest.find('\n') {
+            let after = &rest[nl + 1..];
+            if let Some(end) = after.find("```") {
+                if let Ok(Value::Object(parsed_obj)) = serde_json::from_str::<Value>(after[..end].trim()) {
+                    for (k, v) in parsed_obj {
+                        merged_json.insert(k, v);
+                    }
+                }
+            }
+        }
+    }
+    let json_path = out_dir.join("deep_research_merged.json");
+    if let Err(e) = fs::write(&json_path, serde_json::to_string_pretty(&Value::Object(merged_json)).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", json_path.display(), e));
+    }
+
+    let now = jst_now_iso();
+    let mut proj = read_json_required(&proj_path, "READ_ERROR", "project.json missing");
+    if let Some(obj) = proj.as_object_mut() {
+        let nov = obj.entry("novelty").or_insert_with(|| json!({}));
+        if let Some(nov_obj) = nov.as_object_mut() {
+            nov_obj.insert("merge_research_at".to_string(), json!(now));
+        }
+        obj.insert("updated_at".to_string(), json!(now));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "content": raw,
+            "merged_path": md_path.to_string_lossy().to_string(),
+            "merged_json_path": json_path.to_string_lossy().to_string(),
+            "deep_research_count": dr_count,
+            "message": format!("Merged {} Deep Research result(s).", dr_count),
+        })
+    );
+}
+
+/// `novelty-assess`: Assess novelty using Deep Research results and journal profile.
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_assess(
+    project_dir: &str,
+    target_journal: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+) {
+    let task_id = "novelty-assess";
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+
+    let proj_root = Path::new(project_dir);
+    let proj_path = proj_root.join("project.json");
+    if !proj_path.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found. Run init-project first.");
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail(
+            "NO_API_KEY",
+            &format!(
+                "No API key provided. Use --api-key, --api-key-env, or set PRA_LLM_KEY_{} environment variable.",
+                slot.to_uppercase()
+            ),
+        );
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 20, "slot": slot}));
+    let out_dir = proj_root.join("outputs").join("novelty");
+    let summary = read_json_required(
+        &out_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found. Run novelty-summarize first.",
+    );
+
+    let mut dr_text = String::new();
+    let mut dr_count = 0usize;
+    let merged_path = out_dir.join("deep_research_merged.md");
+    if merged_path.is_file() {
+        dr_text = fs::read_to_string(&merged_path).unwrap_or_default();
+        dr_count = 2;
+    } else {
+        let dr_a_path = out_dir.join("deep_research_a.txt");
+        let dr_b_path = out_dir.join("deep_research_b.txt");
+        if dr_a_path.is_file() {
+            dr_text.push_str(&fs::read_to_string(&dr_a_path).unwrap_or_default());
+            dr_count += 1;
+        }
+        if dr_b_path.is_file() {
+            if !dr_text.is_empty() {
+                dr_text.push_str("\n\n---\n\n");
+            }
+            dr_text.push_str(&fs::read_to_string(&dr_b_path).unwrap_or_default());
+            dr_count += 1;
+        }
+        let legacy_path = out_dir.join("deep_research_input.txt");
+        if dr_count == 0 && legacy_path.is_file() {
+            dr_text = fs::read_to_string(&legacy_path).unwrap_or_default();
+            dr_count = 1;
+        }
+    }
+
+    let jp = {
+        let p = proj_root.join("journal_profile.json");
+        if p.is_file() {
+            Some(read_json_required(&p, "READ_ERROR", "journal_profile.json unreadable"))
+        } else {
+            None
+        }
+    };
+
+    let mut journal = if !target_journal.trim().is_empty() {
+        target_journal.trim().to_string()
+    } else {
+        field_or(&summary, "target_journal", "").trim().to_string()
+    };
+    if journal.is_empty() {
+        if let Some(j) = jp.as_ref().and_then(|v| v.get("journal_name")).and_then(|v| v.as_str()) {
+            journal = j.trim().to_string();
+        }
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 40, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_assessment_messages(
+        &summary,
+        &dr_text,
+        jp.as_ref(),
+        dr_count,
+        &journal,
+    );
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model, "provider": provider}));
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let res = chat_completion(&prov, &msgs, 8192, Some(0.0), 120, thinking_enabled);
+    if !res.ok {
+        log_llm_call(proj_root, task_id, slot, task_id, model, "key=provided", false, res.error.as_deref(), Some(res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed for {}: {}", slot, res.error.as_deref().unwrap_or("Unknown error")));
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save_output", "percent": 90, "slot": slot, "latency_ms": res.latency_ms, "usage": res.usage}));
+    let content = res.content.as_deref().unwrap_or("");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    let out_path = out_dir.join("novelty_assessment.md");
+    if let Err(e) = fs::write(&out_path, content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", out_path.display(), e));
+    }
+    log_llm_call(proj_root, task_id, slot, task_id, model, "key=provided", true, None, Some(res.latency_ms), res.usage.as_ref());
+    update_project_timestamp(&proj_path);
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "latency_ms": res.latency_ms,
+            "message": "Novelty assessment generated successfully.",
+        })
+    );
+}
+
+/// `novelty-achievement`: Evaluate whether the manuscript actually achieves its claimed novelty.
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_achievement(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+) {
+    let task_id = "novelty-achievement";
+    let proj_root = Path::new(project_dir);
+    let out_dir = proj_root.join("outputs").join("novelty");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail("MISSING_API_KEY", "No API key provided.");
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_novelty", "percent": 10, "slot": slot}));
+    let summary = read_json_required(
+        &out_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found. Run novelty-summarize first.",
+    );
+    let assessment_path = out_dir.join("novelty_assessment.md");
+    if !assessment_path.is_file() {
+        emit::fail("NO_NOVELTY_ASSESSMENT", "novelty_assessment.md not found. Run novelty-assess first.");
+    }
+    let assessment = match fs::read_to_string(&assessment_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_assessment.md: {}", e)),
+    };
+    let abstract_text = fs::read_to_string(proj_root.join("sections").join("abstract.txt")).ok();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_checks", "percent": 20, "slot": slot}));
+    let mut check_findings = Vec::new();
+    for (check_name, label_ja) in [
+        ("expression", "表現 (Expression)"),
+        ("methods_stats", "方法・統計 (Methods & Statistics)"),
+        ("logic_argument", "論理・主張 (Logic & Argument)"),
+    ] {
+        let mp = proj_root.join("outputs").join(check_name).join("merged.section.json");
+        if !mp.is_file() {
+            continue;
+        }
+        let merged = read_json_required(&mp, "READ_ERROR", "merged.section.json unreadable");
+        let findings: Vec<Value> = merged
+            .get("comments")
+            .and_then(|v| v.as_array())
+            .map(|arr| {
+                arr.iter()
+                    .filter(|c| c.get("severity").and_then(|v| v.as_str()) == Some("major"))
+                    .map(|c| {
+                        let issue = c.get("issue").and_then(|v| v.as_str()).unwrap_or("");
+                        json!({
+                            "comment_id": c.get("comment_id").and_then(|v| v.as_str()).unwrap_or(""),
+                            "issue": truncate_chars(issue, 300),
+                            "section": c.get("location").and_then(|l| l.get("section")).and_then(|v| v.as_str()).unwrap_or("N/A"),
+                            "category": c.get("category").and_then(|v| v.as_str()).unwrap_or(""),
+                            "confidence": c.get("confidence").and_then(|v| v.as_str()).unwrap_or(""),
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        check_findings.push(json!({
+            "check_name": check_name,
+            "label_ja": label_ja,
+            "findings": findings,
+        }));
+    }
+    if check_findings.is_empty() {
+        emit::fail(
+            "NO_CHECK_DATA",
+            "No merged.section.json files found for expression, methods_stats, or logic_argument. Run merge-section for at least one of these check types first.",
+        );
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_journal", "percent": 30, "slot": slot}));
+    let journal_path = out_dir.join("novelty_find_journals_merged.json");
+    let top_journal = if journal_path.is_file() {
+        let jdata = read_json_required(&journal_path, "READ_ERROR", "novelty_find_journals_merged.json unreadable");
+        let arr = if jdata.is_array() {
+            jdata.as_array().cloned().unwrap_or_default()
+        } else {
+            jdata.get("journals").and_then(|v| v.as_array()).cloned().unwrap_or_default()
+        };
+        arr.first().map(|top| {
+            json!({
+                "journal_name": top.get("journal_name").and_then(|v| v.as_str()).unwrap_or("Unknown"),
+                "impact_factor": top.get("impact_factor").cloned().unwrap_or_else(|| json!("N/A")),
+                "rationale": top.get("rationale").and_then(|v| v.as_str()).unwrap_or(""),
+            })
+        })
+    } else {
+        None
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 40, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_achievement_messages(
+        &summary,
+        &assessment,
+        &check_findings,
+        top_journal.as_ref(),
+        abstract_text.as_deref(),
+    );
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model, "provider": provider}));
+    let (max_tok, timeout_sec) = if thinking_enabled { (16_384u64, 300u64) } else { (8_192u64, 120u64) };
+    let res = chat_completion(&prov, &msgs, max_tok, Some(0.0), timeout_sec, thinking_enabled);
+    if !res.ok {
+        emit::fail("LLM_CALL_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+
+    let content = res.content.as_deref().unwrap_or("");
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 90, "slot": slot, "latency_ms": res.latency_ms}));
+    let out_path = out_dir.join("novelty_achievement.md");
+    if let Err(e) = fs::write(&out_path, content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", out_path.display(), e));
+    }
+
+    let proj_path = proj_root.join("project.json");
+    if proj_path.is_file() {
+        let now = jst_now_iso();
+        let mut proj = read_json_required(&proj_path, "READ_ERROR", "project.json missing");
+        if let Some(obj) = proj.as_object_mut() {
+            let nov = obj.entry("novelty").or_insert_with(|| json!({}));
+            if let Some(nov_obj) = nov.as_object_mut() {
+                nov_obj.insert("achievement_at".to_string(), json!(now));
+            }
+            obj.insert("updated_at".to_string(), json!(now));
+        }
+        if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+            emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+        }
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "has_journal": top_journal.is_some(),
+            "check_count": check_findings.len(),
+            "message": "Novelty achievement evaluation generated.",
+        })
+    );
+}
+
+fn extract_md_table(llm_response: &str) -> String {
+    if let Some(start) = llm_response.find("```json") {
+        let search_from = start + 7;
+        if let Some(rel_close) = llm_response[search_from..].find("```") {
+            let after_json = llm_response[search_from + rel_close + 3..].trim();
+            if !after_json.is_empty() {
+                return after_json.to_string();
+            }
+        }
+    }
+    llm_response.to_string()
+}
+
+fn update_journal_search_status(proj_root: &Path, method: &str) {
+    let status_dir = proj_root.join("status");
+    if let Err(e) = fs::create_dir_all(&status_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create status dir: {}", e));
+    }
+    let status_path = status_dir.join("task_status.json");
+    let mut task_status = if status_path.is_file() {
+        read_json_required(&status_path, "READ_ERROR", "task_status.json unreadable")
+    } else {
+        json!({})
+    };
+    if let Some(root) = task_status.as_object_mut() {
+        let fj = root
+            .entry("checks")
+            .or_insert_with(|| json!({}))
+            .as_object_mut()
+            .and_then(|c| c.entry("novelty").or_insert_with(|| json!({})).as_object_mut())
+            .and_then(|n| n.entry("find_journals").or_insert_with(|| json!({})).as_object_mut());
+        if let Some(fj_obj) = fj {
+            fj_obj.insert("merged".to_string(), json!("done"));
+            fj_obj.insert("method".to_string(), json!(method));
+        }
+    }
+    if let Err(e) = fs::write(
+        &status_path,
+        serde_json::to_string_pretty(&task_status).unwrap_or_default(),
+    ) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update task_status.json: {}", e));
+    }
+}
+
+fn normalize_journal_list(parsed: Value) -> Result<Vec<Value>, String> {
+    match parsed {
+        Value::Array(arr) => Ok(arr),
+        Value::Object(map) => {
+            for key in ["journals", "results", "candidates", "ranked"] {
+                if let Some(Value::Array(arr)) = map.get(key) {
+                    return Ok(arr.clone());
+                }
+            }
+            Ok(vec![Value::Object(map)])
+        }
+        other => Err(format!("Expected JSON array, got {}", match other {
+            Value::Null => "null",
+            Value::Bool(_) => "bool",
+            Value::Number(_) => "number",
+            Value::String(_) => "string",
+            _ => "unknown",
+        })),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_review_comment_candidates(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+) {
+    let task_id = "novelty-review-comment-candidates";
+    let proj_root = Path::new(project_dir);
+    let out_dir = proj_root.join("outputs").join("novelty");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    if !proj_path.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found.");
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail("NO_API_KEY", &format!("No API key for slot '{}'.", slot));
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 20, "slot": slot}));
+    let summary = read_json_required(
+        &out_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found.",
+    );
+    let assessment_path = out_dir.join("novelty_assessment.md");
+    if !assessment_path.is_file() {
+        emit::fail("NO_NOVELTY_ASSESSMENT", "novelty_assessment.md not found.");
+    }
+    let assessment = match fs::read_to_string(&assessment_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_assessment.md: {}", e)),
+    };
+    let jp_path = proj_root.join("journal_profile.json");
+    let journal_profile = if jp_path.is_file() {
+        Some(read_json_required(&jp_path, "READ_ERROR", "journal_profile.json unreadable"))
+    } else {
+        None
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 40, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_comment_candidates_messages(
+        &summary,
+        &assessment,
+        journal_profile.as_ref(),
+    );
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model, "provider": provider}));
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let res = chat_completion(&prov, &msgs, 8_192, Some(0.0), 120, thinking_enabled);
+    if !res.ok {
+        log_llm_call(proj_root, task_id, slot, "", model, "key=provided", false, res.error.as_deref(), Some(res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "parsing", "percent": 80, "slot": slot, "latency_ms": res.latency_ms}));
+    let Some(parsed) = parse_llm_json(res.content.as_deref().unwrap_or("")) else {
+        emit::fail("LLM_INVALID_JSON", "Failed to parse candidates JSON.");
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 90, "slot": slot}));
+    let out_path = out_dir.join("novelty_review_comment_candidates.json");
+    if let Err(e) = fs::write(&out_path, serde_json::to_string_pretty(&parsed).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", out_path.display(), e));
+    }
+
+    let now = jst_now_iso();
+    let mut proj = read_json_required(&proj_path, "READ_ERROR", "project.json missing");
+    if let Some(obj) = proj.as_object_mut() {
+        let nov = obj.entry("novelty").or_insert_with(|| json!({}));
+        if let Some(nov_obj) = nov.as_object_mut() {
+            nov_obj.insert("comment_candidates_at".to_string(), json!(now));
+        }
+        obj.insert("updated_at".to_string(), json!(now));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+
+    let cand_count = parsed.get("candidates").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0);
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": serde_json::to_string(&parsed).unwrap_or_default(),
+            "candidate_count": cand_count,
+            "message": format!("Generated {} review comment candidates.", cand_count),
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_review_comment_compose(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    language: &str,
+    selected_ids: &str,
+    thinking_enabled: bool,
+) {
+    let task_id = "novelty-review-comment-compose";
+    if !matches!(language, "ja" | "en" | "both") {
+        emit::fail("INVALID_LANGUAGE", &format!("Unsupported language: {}", language));
+    }
+    let proj_root = Path::new(project_dir);
+    let out_dir = proj_root.join("outputs").join("novelty");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    if !proj_path.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found.");
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail("NO_API_KEY", &format!("No API key for slot '{}'.", slot));
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 20, "slot": slot}));
+    let all_candidates = read_json_required(
+        &out_dir.join("novelty_review_comment_candidates.json"),
+        "NO_CANDIDATES",
+        "novelty_review_comment_candidates.json not found.",
+    );
+    let candidates = all_candidates
+        .get("candidates")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let filtered: Vec<Value> = if !selected_ids.trim().is_empty() {
+        let ids: Vec<&str> = selected_ids.split(',').map(str::trim).filter(|s| !s.is_empty()).collect();
+        candidates
+            .into_iter()
+            .filter(|c| c.get("id").and_then(|v| v.as_str()).is_some_and(|id| ids.contains(&id)))
+            .collect()
+    } else {
+        candidates
+            .into_iter()
+            .filter(|c| matches!(c.get("recommendation").and_then(|v| v.as_str()), Some("high" | "medium")))
+            .collect()
+    };
+    if filtered.is_empty() {
+        emit::fail("NO_SELECTED_CANDIDATES", "No candidates match the selection criteria.");
+    }
+    let selected_json = serde_json::to_string_pretty(&json!({"candidates": filtered})).unwrap_or_default();
+    let jp_path = proj_root.join("journal_profile.json");
+    let journal_profile = if jp_path.is_file() {
+        Some(read_json_required(&jp_path, "READ_ERROR", "journal_profile.json unreadable"))
+    } else {
+        None
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 40, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_comment_compose_messages(
+        &selected_json,
+        language,
+        journal_profile.as_ref(),
+    );
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model, "provider": provider}));
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let res = chat_completion(&prov, &msgs, 8_192, Some(0.0), 120, thinking_enabled);
+    if !res.ok {
+        log_llm_call(proj_root, task_id, slot, "", model, "key=provided", false, res.error.as_deref(), Some(res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+
+    let content = res.content.as_deref().unwrap_or("");
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 90, "slot": slot}));
+    let out_path = out_dir.join("novelty_review_comment_final.md");
+    if let Err(e) = fs::write(&out_path, content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", out_path.display(), e));
+    }
+
+    let now = jst_now_iso();
+    let mut proj = read_json_required(&proj_path, "READ_ERROR", "project.json missing");
+    if let Some(obj) = proj.as_object_mut() {
+        let nov = obj.entry("novelty").or_insert_with(|| json!({}));
+        if let Some(nov_obj) = nov.as_object_mut() {
+            nov_obj.insert("comment_compose_at".to_string(), json!(now));
+        }
+        obj.insert("updated_at".to_string(), json!(now));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "selected_count": filtered.len(),
+            "language": language,
+            "message": format!("Composed review comment from {} candidates ({}).", filtered.len(), language),
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_review_comment_auto(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    language: &str,
+    thinking_enabled: bool,
+) {
+    let task_id = "novelty-review-comment-auto";
+    if !matches!(language, "ja" | "en" | "both") {
+        emit::fail("INVALID_LANGUAGE", &format!("Unsupported language: {}", language));
+    }
+    let proj_root = Path::new(project_dir);
+    let out_dir = proj_root.join("outputs").join("novelty");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    if !proj_path.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found.");
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail("NO_API_KEY", &format!("No API key for slot '{}'.", slot));
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10, "slot": slot}));
+    let summary = read_json_required(
+        &out_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found.",
+    );
+    let assessment_path = out_dir.join("novelty_assessment.md");
+    if !assessment_path.is_file() {
+        emit::fail("NO_NOVELTY_ASSESSMENT", "novelty_assessment.md not found.");
+    }
+    let assessment = match fs::read_to_string(&assessment_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_assessment.md: {}", e)),
+    };
+    let jp_path = proj_root.join("journal_profile.json");
+    let journal_profile = if jp_path.is_file() {
+        Some(read_json_required(&jp_path, "READ_ERROR", "journal_profile.json unreadable"))
+    } else {
+        None
+    };
+
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "generating_candidates", "percent": 30, "slot": slot, "model": model}));
+    let cand_msgs = crate::novelty_prompts::build_novelty_comment_candidates_messages(
+        &summary,
+        &assessment,
+        journal_profile.as_ref(),
+    );
+    let cand_res = chat_completion(&prov, &cand_msgs, 8_192, Some(0.0), 120, thinking_enabled);
+    if !cand_res.ok {
+        log_llm_call(proj_root, task_id, slot, "", model, "key=provided", false, cand_res.error.as_deref(), Some(cand_res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("Candidate generation failed: {}", cand_res.error.as_deref().unwrap_or("Unknown")));
+    }
+    let Some(parsed) = parse_llm_json(cand_res.content.as_deref().unwrap_or("")) else {
+        emit::fail("LLM_INVALID_JSON", "Failed to parse candidates JSON.");
+    };
+    let cand_path = out_dir.join("novelty_review_comment_candidates.json");
+    if let Err(e) = fs::write(&cand_path, serde_json::to_string_pretty(&parsed).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", cand_path.display(), e));
+    }
+
+    let all_cands = parsed.get("candidates").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let cand_count = all_cands.len();
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "composing", "percent": 70, "slot": slot, "candidate_count": cand_count}));
+    let mut selected: Vec<Value> = all_cands
+        .iter()
+        .filter(|c| matches!(c.get("recommendation").and_then(|v| v.as_str()), Some("high" | "medium")))
+        .cloned()
+        .collect();
+    if selected.is_empty() {
+        selected = all_cands;
+    }
+    let selected_json = serde_json::to_string_pretty(&json!({"candidates": selected})).unwrap_or_default();
+    let comp_msgs = crate::novelty_prompts::build_novelty_comment_compose_messages(
+        &selected_json,
+        language,
+        journal_profile.as_ref(),
+    );
+    let comp_res = chat_completion(&prov, &comp_msgs, 8_192, Some(0.0), 120, thinking_enabled);
+    if !comp_res.ok {
+        log_llm_call(proj_root, task_id, slot, "", model, "key=provided", false, comp_res.error.as_deref(), Some(comp_res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("Compose failed: {}", comp_res.error.as_deref().unwrap_or("Unknown")));
+    }
+
+    let content = comp_res.content.as_deref().unwrap_or("");
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 90, "slot": slot}));
+    let out_path = out_dir.join("novelty_review_comment_auto.md");
+    if let Err(e) = fs::write(&out_path, content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", out_path.display(), e));
+    }
+
+    let now = jst_now_iso();
+    let mut proj = read_json_required(&proj_path, "READ_ERROR", "project.json missing");
+    if let Some(obj) = proj.as_object_mut() {
+        let nov = obj.entry("novelty").or_insert_with(|| json!({}));
+        if let Some(nov_obj) = nov.as_object_mut() {
+            nov_obj.insert("comment_auto_at".to_string(), json!(now));
+        }
+        obj.insert("updated_at".to_string(), json!(now));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": comp_res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "candidate_count": cand_count,
+            "selected_count": selected.len(),
+            "language": language,
+            "message": format!("Auto-generated review comment from {}/{} candidates ({}).", selected.len(), cand_count, language),
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_review_journal_fit(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+    temperature: Option<f64>,
+) {
+    let task_id = "novelty-review-journal-fit";
+    let proj_root = Path::new(project_dir);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    let mut proj = read_json_required(&proj_path, "NO_PROJECT", &format!("project.json not found: {}", proj_path.display()));
+    let resolved_key = resolve_llm_api_key(api_key, api_key_env, slot).unwrap_or_default();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10, "slot": slot}));
+    let novelty_dir = proj_root.join("outputs").join("novelty");
+    let summary = read_json_required(
+        &novelty_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found. Run novelty-summarize first.",
+    );
+    let assessment_path = novelty_dir.join("novelty_assessment.md");
+    if !assessment_path.is_file() {
+        emit::fail("NO_NOVELTY_ASSESSMENT", "novelty_assessment.md not found. Run novelty-assess first.");
+    }
+    let assessment = match fs::read_to_string(&assessment_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_assessment.md: {}", e)),
+    };
+    let jp_path = proj_root.join("journal_profile.json");
+    let journal_profile = if jp_path.is_file() {
+        Some(read_json_required(&jp_path, "READ_ERROR", "journal_profile.json unreadable"))
+    } else {
+        None
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 30, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_review_journal_fit_messages(
+        &summary,
+        &assessment,
+        journal_profile.as_ref(),
+    );
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model}));
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let res = chat_completion(&prov, &msgs, 8_192, Some(temperature.unwrap_or(0.0)), 120, thinking_enabled);
+    if !res.ok {
+        log_llm_call(proj_root, task_id, slot, "", model, "key=provided", false, res.error.as_deref(), Some(res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+    let content = res.content.as_deref().unwrap_or("").trim().to_string();
+    if content.is_empty() {
+        emit::fail("EMPTY_RESPONSE", "LLM returned empty response.");
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save_output", "percent": 90, "slot": slot}));
+    if let Err(e) = fs::create_dir_all(&novelty_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    if let Err(e) = fs::write(novelty_dir.join("novelty_review_journal_fit.md"), &content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write novelty_review_journal_fit.md: {}", e));
+    }
+    log_llm_call(proj_root, task_id, slot, "", model, "key=provided", true, None, Some(res.latency_ms), None);
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(jst_now_iso()));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "message": "Journal fit assessment generated.",
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_review_universal(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+    temperature: Option<f64>,
+) {
+    let task_id = "novelty-review-universal";
+    let proj_root = Path::new(project_dir);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    let mut proj = read_json_required(&proj_path, "NO_PROJECT", &format!("project.json not found: {}", proj_path.display()));
+    let resolved_key = resolve_llm_api_key(api_key, api_key_env, slot).unwrap_or_default();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10, "slot": slot}));
+    let novelty_dir = proj_root.join("outputs").join("novelty");
+    let summary = read_json_required(
+        &novelty_dir.join("novelty_summary.json"),
+        "NO_NOVELTY_SUMMARY",
+        "novelty_summary.json not found. Run novelty-summarize first.",
+    );
+    let assessment_path = novelty_dir.join("novelty_assessment.md");
+    if !assessment_path.is_file() {
+        emit::fail("NO_NOVELTY_ASSESSMENT", "novelty_assessment.md not found. Run novelty-assess first.");
+    }
+    let assessment = match fs::read_to_string(&assessment_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_assessment.md: {}", e)),
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 30, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_review_universal_messages(&summary, &assessment);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model}));
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let res = chat_completion(&prov, &msgs, 8_192, Some(temperature.unwrap_or(0.0)), 120, thinking_enabled);
+    if !res.ok {
+        log_llm_call(proj_root, task_id, slot, "", model, "key=provided", false, res.error.as_deref(), Some(res.latency_ms), None);
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+    let content = res.content.as_deref().unwrap_or("").trim().to_string();
+    if content.is_empty() {
+        emit::fail("EMPTY_RESPONSE", "LLM returned empty response.");
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save_output", "percent": 90, "slot": slot}));
+    if let Err(e) = fs::create_dir_all(&novelty_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create outputs/novelty: {}", e));
+    }
+    if let Err(e) = fs::write(novelty_dir.join("novelty_review_universal.md"), &content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write novelty_review_universal.md: {}", e));
+    }
+    log_llm_call(proj_root, task_id, slot, "", model, "key=provided", true, None, Some(res.latency_ms), None);
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(jst_now_iso()));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "message": "Universal thematic novelty assessment generated.",
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_review_journal_tier(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+    temperature: Option<f64>,
+) {
+    let task_id = "novelty-review-journal-tier";
+    let proj_root = Path::new(project_dir);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    let mut proj = read_json_required(&proj_path, "NO_PROJECT", &format!("project.json not found: {}", proj_path.display()));
+    let resolved_key = resolve_llm_api_key(api_key, api_key_env, slot).unwrap_or_default();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10, "slot": slot}));
+    let novelty_dir = proj_root.join("outputs").join("novelty");
+    let summary_path = novelty_dir.join("novelty_summary.json");
+    let summary = read_json_required(
+        &summary_path,
+        "NO_SUMMARY",
+        &format!("Novelty summary not found: {}. Run phase 5 assessment first.", summary_path.display()),
+    );
+    let assess_path = novelty_dir.join("novelty_assessment.md");
+    if !assess_path.is_file() {
+        emit::fail("NO_ASSESSMENT", &format!("Novelty assessment not found: {}. Run phase 5 assessment first.", assess_path.display()));
+    }
+    let assessment = match fs::read_to_string(&assess_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_assessment.md: {}", e)),
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 30, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_review_journal_tier_messages(&summary, &assessment);
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let temp = temperature.unwrap_or(if thinking_enabled { 0.1 } else { 0.0 });
+    let res = chat_completion(&prov, &msgs, 8_192, Some(temp), 120, thinking_enabled);
+    if !res.ok {
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+    let content = res.content.as_deref().unwrap_or("").trim().to_string();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 60, "slot": slot}));
+    if let Err(e) = fs::write(novelty_dir.join("novelty_review_journal_tier.md"), &content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write novelty_review_journal_tier.md: {}", e));
+    }
+    log_llm_call(proj_root, task_id, slot, "", model, "key=provided", true, None, Some(res.latency_ms), None);
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(jst_now_iso()));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": content,
+            "content_length": content.chars().count(),
+            "message": "Journal tier estimation generated.",
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_find_journals(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+    temperature: Option<f64>,
+) {
+    let task_id = "novelty-find-journals";
+    let proj_root = Path::new(project_dir);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    let mut proj = read_json_required(&proj_path, "NO_PROJECT", &format!("project.json not found: {}", proj_path.display()));
+    let resolved_key = resolve_llm_api_key(api_key, api_key_env, slot).unwrap_or_default();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10, "slot": slot}));
+    let novelty_dir = proj_root.join("outputs").join("novelty");
+    let summary_path = novelty_dir.join("novelty_summary.json");
+    let summary = read_json_required(
+        &summary_path,
+        "NO_SUMMARY",
+        &format!("Novelty summary not found: {}. Run phase 5 assessment first.", summary_path.display()),
+    );
+    let tier_path = novelty_dir.join("novelty_review_journal_tier.md");
+    if !tier_path.is_file() {
+        emit::fail("NO_TIER", &format!("Journal tier estimation not found: {}. Run novelty-review-journal-tier first.", tier_path.display()));
+    }
+    let tier_estimation = match fs::read_to_string(&tier_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_review_journal_tier.md: {}", e)),
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 30, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_novelty_find_journals_messages(&summary, &tier_estimation);
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let temp = temperature.unwrap_or(if thinking_enabled { 0.1 } else { 0.0 });
+    let res = chat_completion(&prov, &msgs, 16_384, Some(temp), 180, thinking_enabled);
+    if !res.ok {
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+    let content = res.content.as_deref().unwrap_or("").trim().to_string();
+    if content.is_empty() {
+        emit::fail("LLM_EMPTY", "LLM returned empty response for journal search.");
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "parsing", "percent": 70, "slot": slot}));
+    let Some(parsed_val) = parse_llm_json(&content) else {
+        emit::fail("LLM_PARSE_FAILED", "Failed to parse LLM response as JSON. The model may have returned an unsupported format.");
+    };
+    let parsed_list = match normalize_journal_list(parsed_val) {
+        Ok(list) => list,
+        Err(msg) => emit::fail("LLM_FORMAT", &msg),
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 85, "slot": slot}));
+    if let Err(e) = fs::write(
+        novelty_dir.join("novelty_find_journals_merged.json"),
+        serde_json::to_string_pretty(&parsed_list).unwrap_or_default(),
+    ) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write novelty_find_journals_merged.json: {}", e));
+    }
+    let md_content = extract_md_table(&content);
+    if let Err(e) = fs::write(novelty_dir.join("novelty_find_journals_merged.md"), &md_content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write novelty_find_journals_merged.md: {}", e));
+    }
+    update_journal_search_status(proj_root, "internal");
+    log_llm_call(proj_root, task_id, slot, "", model, "key=provided", true, None, Some(res.latency_ms), None);
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(jst_now_iso()));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "count": parsed_list.len(),
+            "message": format!("Journal search complete ({} candidates).", parsed_list.len()),
+        })
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_novelty_journal_search_parse(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+    temperature: Option<f64>,
+) {
+    let task_id = "novelty-journal-search-parse";
+    let proj_root = Path::new(project_dir);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+    let proj_path = proj_root.join("project.json");
+    let mut proj = read_json_required(&proj_path, "NO_PROJECT", &format!("project.json not found: {}", proj_path.display()));
+    let resolved_key = resolve_llm_api_key(api_key, api_key_env, slot).unwrap_or_default();
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_inputs", "percent": 10, "slot": slot}));
+    let novelty_dir = proj_root.join("outputs").join("novelty");
+    let summary_path = novelty_dir.join("novelty_summary.json");
+    let summary = read_json_required(
+        &summary_path,
+        "NO_SUMMARY",
+        &format!("Novelty summary not found: {}. Run phase 5 assessment first.", summary_path.display()),
+    );
+    let tier_path = novelty_dir.join("novelty_review_journal_tier.md");
+    if !tier_path.is_file() {
+        emit::fail("NO_TIER", &format!("Journal tier estimation not found: {}. Run novelty-review-journal-tier first.", tier_path.display()));
+    }
+    let tier_estimation = match fs::read_to_string(&tier_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_review_journal_tier.md: {}", e)),
+    };
+    let result_a_path = novelty_dir.join("novelty_journal_search_result_a.txt");
+    if !result_a_path.is_file() {
+        emit::fail("NO_RESULT_A", &format!("External AI result A not found: {}. Paste the external AI's response and save first.", result_a_path.display()));
+    }
+    let external_results_a = match fs::read_to_string(&result_a_path) {
+        Ok(c) => c,
+        Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_journal_search_result_a.txt: {}", e)),
+    };
+    let result_b_path = novelty_dir.join("novelty_journal_search_result_b.txt");
+    let external_results_b = if result_b_path.is_file() {
+        let s = match fs::read_to_string(&result_b_path) {
+            Ok(c) => c,
+            Err(e) => emit::fail("READ_ERROR", &format!("Failed to read novelty_journal_search_result_b.txt: {}", e)),
+        };
+        println!("{}", json!({"event": "progress", "task": task_id, "step": "loaded_b", "percent": 25, "slot": slot}));
+        s
+    } else {
+        String::new()
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 30, "slot": slot}));
+    let msgs = crate::novelty_prompts::build_journal_search_parse_messages(
+        &summary,
+        &tier_estimation,
+        &external_results_a,
+        &external_results_b,
+    );
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let temp = temperature.unwrap_or(if thinking_enabled { 0.1 } else { 0.0 });
+    let res = chat_completion(&prov, &msgs, 16_384, Some(temp), 180, thinking_enabled);
+    if !res.ok {
+        emit::fail("LLM_CONNECTION_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+    let content = res.content.as_deref().unwrap_or("").trim().to_string();
+    if content.is_empty() {
+        emit::fail("LLM_EMPTY", "LLM returned empty response for journal parse.");
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "parsing", "percent": 70, "slot": slot}));
+    let Some(parsed_val) = parse_llm_json(&content) else {
+        emit::fail("LLM_PARSE_FAILED", "Failed to parse LLM response as JSON. The model may have returned an unsupported format.");
+    };
+    let parsed_list = match normalize_journal_list(parsed_val) {
+        Ok(list) => list,
+        Err(msg) => emit::fail("LLM_FORMAT", &msg),
+    };
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "save", "percent": 85, "slot": slot}));
+    let json_path = novelty_dir.join("novelty_find_journals_merged.json");
+    if let Err(e) = fs::write(&json_path, serde_json::to_string_pretty(&parsed_list).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", json_path.display(), e));
+    }
+    let md_content = extract_md_table(&content);
+    let md_path = novelty_dir.join("novelty_find_journals_merged.md");
+    if let Err(e) = fs::write(&md_path, &md_content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", md_path.display(), e));
+    }
+    update_journal_search_status(proj_root, "external");
+    log_llm_call(proj_root, task_id, slot, "", model, "key=provided", true, None, Some(res.latency_ms), None);
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(jst_now_iso()));
+    }
+    if let Err(e) = fs::write(&proj_path, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "count": parsed_list.len(),
+            "json_path": json_path.display().to_string(),
+            "md_path": md_path.display().to_string(),
+            "message": format!("Journal parse complete ({} ranked candidates).", parsed_list.len()),
+        })
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_extract_md_table_and_normalize_journal_list() {
+        let resp = "```json\n[{\"journal_name\":\"Nature\"}]\n```\n\n| # | Journal Name |\n|---|---|\n| 1 | Nature |";
+        let tbl = extract_md_table(resp);
+        assert!(tbl.starts_with("| # | Journal Name |"));
+        assert_eq!(extract_md_table("no fence here"), "no fence here");
+
+        let list = normalize_journal_list(json!({"journals": [{"journal_name": "A"}]})).unwrap();
+        assert_eq!(list.len(), 1);
+        let list2 = normalize_journal_list(json!({"journal_name": "B"})).unwrap();
+        assert_eq!(list2.len(), 1);
+        assert!(normalize_journal_list(json!("bad")).is_err());
+    }
 
     #[test]
     fn test_fill_deep_research_and_journal_search_templates() {

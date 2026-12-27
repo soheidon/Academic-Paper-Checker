@@ -1344,6 +1344,516 @@ pub fn cmd_overall_assessment_compose(
     );
 }
 
+#[allow(clippy::too_many_arguments)]
+fn build_oa_candidates_prompt(
+    abstract_text: Option<&str>,
+    check_data: &[Value],
+    novelty_summary: Option<&Value>,
+    novelty_assessment: Option<&str>,
+    journal_profile: Option<&Value>,
+    volume: &str,
+    section_key: Option<&str>,
+    focus: &[String],
+    novelty_achievement: Option<&str>,
+    tone: &str,
+) -> (String, String) {
+    let vol_instr = match volume {
+        "brief" => "ALL candidates must be a single short, simple sentence. Half a line.",
+        "detailed" => "ALL candidates should be 2 short sentences (~1-2 lines). Be succinct.",
+        _ => "ALL candidates should be 1-2 short sentences (~1 line). Keep it tight and focused.",
+    };
+    let is_focused = !focus.is_empty() && !(focus.len() == 1 && focus[0] == "general");
+
+    let mut user_parts = Vec::new();
+    user_parts.push("## Manuscript Abstract\n".to_string());
+    if let Some(ab) = abstract_text.map(str::trim).filter(|s| !s.is_empty()) {
+        if ab.chars().count() > 2_000 {
+            user_parts.push(format!("{}\n...(truncated)", truncate_chars(ab, 2_000)));
+        } else {
+            user_parts.push(ab.to_string());
+        }
+    } else {
+        user_parts.push("No abstract available.".to_string());
+    }
+    user_parts.push(String::new());
+
+    if let Some(ns) = novelty_summary {
+        user_parts.push("## Novelty Summary\n```json".to_string());
+        user_parts.push(serde_json::to_string_pretty(ns).unwrap_or_default());
+        user_parts.push("```\n".to_string());
+    }
+    if let Some(na) = novelty_assessment.map(str::trim).filter(|s| !s.is_empty()) {
+        user_parts.push("## Novelty Assessment\n".to_string());
+        if na.chars().count() > 4_000 {
+            user_parts.push(format!("{}\n...(truncated)", truncate_chars(na, 4_000)));
+        } else {
+            user_parts.push(na.to_string());
+        }
+        user_parts.push(String::new());
+    }
+    if matches!(section_key, Some("novelty_theme" | "achievements")) {
+        if let Some(ach) = novelty_achievement.map(str::trim).filter(|s| !s.is_empty()) {
+            user_parts.push("## Novelty Achievement Evaluation (新規性達成度)\n".to_string());
+            if ach.chars().count() > 4_000 {
+                user_parts.push(format!("{}\n...(truncated)", truncate_chars(ach, 4_000)));
+            } else {
+                user_parts.push(ach.to_string());
+            }
+            user_parts.push(String::new());
+        }
+    }
+    if let Some(jp) = journal_profile {
+        user_parts.push("## Target Journal Profile\n".to_string());
+        user_parts.push(format!(
+            "- Journal: {}",
+            jp.get("journal_name").and_then(|v| v.as_str()).unwrap_or("Unknown")
+        ));
+        if let Some(rp) = jp.get("review_policy").and_then(|v| v.as_object()) {
+            if let Some(nr) = rp.get("novelty_requirement").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+                user_parts.push(format!("**Official novelty policy**: {}", nr));
+            }
+            if let Some(rg) = rp.get("reviewer_guidance").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+                user_parts.push(format!("**Reviewer guidance**: {}", rg));
+            }
+        }
+        if let Some(pc) = jp.get("publication_criteria").and_then(|v| v.as_object()) {
+            user_parts.push("**Publication criteria**:".to_string());
+            for (k, v) in pc {
+                user_parts.push(format!("- {}: {}", k, v));
+            }
+        }
+        user_parts.push(String::new());
+    }
+
+    user_parts.push("## Per-Check Summaries and Key Findings\n".to_string());
+    for cd in check_data {
+        let label = cd.get("label_ja").and_then(|v| v.as_str()).unwrap_or("");
+        let cname = cd.get("check_name").and_then(|v| v.as_str()).unwrap_or("");
+        user_parts.push(format!("### {} ({})", label, cname));
+        user_parts.push(format!(
+            "**Summary**: {}",
+            cd.get("summary").and_then(|v| v.as_str()).unwrap_or("No summary available.")
+        ));
+        user_parts.push(format!(
+            "**Stats**: {} findings total ({} major, {} minor)",
+            cd.get("total").and_then(|v| v.as_u64()).unwrap_or(0),
+            cd.get("major").and_then(|v| v.as_u64()).unwrap_or(0),
+            cd.get("minor").and_then(|v| v.as_u64()).unwrap_or(0),
+        ));
+        if !(is_focused && tone == "positive") {
+            if let Some(kfs) = cd.get("key_findings").and_then(|v| v.as_array()) {
+                if !kfs.is_empty() {
+                    user_parts.push(if is_focused && tone == "negative" {
+                        "**Critical problems to emphasize:**".to_string()
+                    } else {
+                        "**Major findings (high confidence):**".to_string()
+                    });
+                    for kf in kfs {
+                        let cat = kf.get("category").and_then(|v| v.as_str()).unwrap_or("");
+                        let sec = kf.get("section").and_then(|v| v.as_str()).unwrap_or("N/A");
+                        let iss = kf.get("issue").and_then(|v| v.as_str()).unwrap_or("");
+                        let cid = kf.get("comment_id").and_then(|v| v.as_str()).unwrap_or("");
+                        let pref = if cat.is_empty() { String::new() } else { format!("[{}] ", cat) };
+                        let suf = if cid.is_empty() { String::new() } else { format!(" (ID: {})", cid) };
+                        user_parts.push(format!("- {}{}: {}{}", pref, sec, iss, suf));
+                    }
+                }
+            }
+        }
+        user_parts.push(String::new());
+    }
+
+    let system_prompt = if let Some(sec) = section_key {
+        let (label_ja, label_en) = match sec {
+            "novelty_theme" => ("新規性", "Novelty"),
+            "journal_fit" => ("適合性", "Journal Fit"),
+            "achievements" => ("達成点", "Achieved Points"),
+            _ => ("問題点", "Key Issues"),
+        };
+        let lang_instr = if is_focused {
+            "Write ONLY in English. Set text_ja to empty string \"\" — a separate translation step will fill it."
+        } else {
+            "Write BOTH English and Japanese text."
+        };
+        let tone_instr = match tone {
+            "positive" => "List ONLY positive/strong points.",
+            "mild_positive" => "List mildly positive aspects.",
+            "mild_negative" => "List mildly negative or questionable points.",
+            "negative" => "List ONLY problems, weaknesses, limitations, and shortcomings.",
+            _ => "List neutral, factual observations.",
+        };
+        let focus_note = if is_focused {
+            format!("Focus: {}. Generate 3-5 plain factual observation candidates.", focus.join(", "))
+        } else if matches!(sec, "achievements" | "key_issues") {
+            "Generate exactly 5 candidates with distinct length×emphasis combinations, each including \"style\": {\"ja\": \"...\", \"en\": \"...\"}.".to_string()
+        } else {
+            format!("Regenerate ONLY the '{}' section.", sec)
+        };
+        user_parts.push(format!("## Output Requirement\nRegenerate ONLY '{}'. Respond with ONLY valid JSON.", sec));
+        format!(
+            "You are an experienced manuscript check assistant. Regenerate candidates for the \"{label_ja} / {label_en}\" section of a pre-submission check overall assessment.\n\
+{lang_instr}\nVolume: {vol_instr}\nTone filter ({tone}): {tone_instr}\n{focus_note}\n\
+Respond ONLY with valid JSON: {{\"sections\":{{\"{sec}\":{{\"label_ja\":\"{label_ja}\",\"label_en\":\"{label_en}\",\"candidates\":[{{\"id\":\"{sec}_1\",\"text_ja\":\"...\",\"text_en\":\"...\",\"strength\":\"strong|moderate|cautious\",\"recommendation\":\"high|medium|low\"}}]}}}}}}"
+        )
+    } else {
+        user_parts.push("## Output Format (REQUIRED)\nGenerate candidate blocks following the JSON schema above. Respond with ONLY the JSON object.".to_string());
+        format!(
+            "You are an experienced manuscript check assistant preparing candidate assessment blocks for FOUR sections of an overall assessment (全体所感): novelty_theme (3-5), journal_fit (2-3), achievements (exactly 5 with style {{ja,en}}), key_issues (exactly 5 with style {{ja,en}}).\n\
+CRITICAL — Volume: {vol_instr}\n\
+Use tentative, constructive, collegial language. For soundness-oriented journals, assess scientific validity and technical soundness rather than novelty.\n\
+Respond ONLY with a valid JSON object containing top-level \"sections\" with keys novelty_theme, journal_fit, achievements, key_issues. Each section has label_ja, label_en, candidates (each with id, text_ja, text_en, strength, recommendation, and style for achievements/key_issues)."
+        )
+    };
+
+    let mut user_msg = user_parts.join("\n");
+    if user_msg.chars().count() > 80_000 {
+        user_msg = format!("{}\n\n[Content truncated due to length]", truncate_chars(&user_msg, 80_000));
+    }
+    (system_prompt, user_msg)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_overall_assessment_candidates(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    temperature: f64,
+    thinking_enabled: bool,
+    volume: &str,
+    section_key: Option<&str>,
+    focus_keys: &[String],
+    tone_key: &str,
+) {
+    let task_id = "overall-assessment-candidates";
+    if !matches!(volume, "brief" | "standard" | "detailed") {
+        emit::fail("INVALID_VOLUME", &format!("Unsupported volume: {}", volume));
+    }
+    if let Some(sec) = section_key {
+        if !matches!(sec, "novelty_theme" | "journal_fit" | "achievements" | "key_issues") {
+            emit::fail("INVALID_SECTION", &format!("Unsupported section: {}", sec));
+        }
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail("MISSING_API_KEY", "No API key provided.");
+    };
+
+    let proj_root = Path::new(project_dir);
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot}));
+
+    let abstract_text = fs::read_to_string(proj_root.join("sections").join("abstract.txt"))
+        .ok()
+        .map(|s| s.trim().to_string());
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_novelty", "percent": 10, "slot": slot}));
+    let novelty_summary = read_json_optional(&proj_root.join("outputs").join("novelty").join("novelty_summary.json"));
+    let novelty_assessment = fs::read_to_string(proj_root.join("outputs").join("novelty").join("novelty_assessment.md")).ok();
+    let journal_profile = read_json_optional(&proj_root.join("journal_profile.json"));
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "load_checks", "percent": 20, "slot": slot}));
+    let check_defs = [
+        ("structure", "構成 (Structure)"),
+        ("expression", "表現 (Expression)"),
+        ("methods_stats", "方法・統計 (Methods & Statistics)"),
+        ("logic_argument", "論理・主張 (Logic & Argument)"),
+        ("figure_table", "図表 (Figures & Tables)"),
+        ("ethics", "倫理・利益相反 (Ethics & COI)"),
+    ];
+    let mut check_data = Vec::new();
+    for (cname, label_ja) in check_defs {
+        let mp = proj_root.join("outputs").join(cname).join("merged.section.json");
+        if !mp.is_file() {
+            continue;
+        }
+        let Some(merged) = read_json_optional(&mp) else {
+            emit::fail("READ_ERROR", &format!("Failed to parse {}", mp.display()));
+        };
+        let comments = merged.get("comments").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        let total = comments.len();
+        let major = comments.iter().filter(|c| c.get("severity").and_then(|v| v.as_str()) == Some("major")).count();
+        let minor = total.saturating_sub(major);
+        let key_findings: Vec<Value> = comments
+            .iter()
+            .filter(|c| {
+                c.get("severity").and_then(|v| v.as_str()) == Some("major")
+                    && c.get("confidence").and_then(|v| v.as_str()) == Some("high")
+            })
+            .map(|c| {
+                json!({
+                    "category": c.get("category").and_then(|v| v.as_str()).unwrap_or(""),
+                    "section": c.get("location").and_then(|l| l.get("section")).and_then(|v| v.as_str()).unwrap_or("N/A"),
+                    "issue": truncate_chars(c.get("issue").and_then(|v| v.as_str()).unwrap_or(""), 300),
+                    "comment_id": c.get("comment_id").and_then(|v| v.as_str()).unwrap_or(""),
+                })
+            })
+            .collect();
+        check_data.push(json!({
+            "check_name": cname,
+            "label_ja": label_ja,
+            "summary": merged.get("summary").and_then(|v| v.as_str()).unwrap_or("No summary available."),
+            "total": total,
+            "major": major,
+            "minor": minor,
+            "key_findings": key_findings,
+        }));
+    }
+    if check_data.is_empty() {
+        emit::fail(
+            "NO_MERGED_DATA",
+            "No merged.section.json files found. Run merge-section for at least one check type first.",
+        );
+    }
+
+    let out_dir = proj_root.join("outputs").join("final").join("_data");
+    let candidates_path = out_dir.join("overall_assessment_candidates.json");
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+
+    if let Some(sec) = section_key {
+        if !candidates_path.is_file() {
+            emit::fail(
+                "NO_CANDIDATES",
+                "overall_assessment_candidates.json not found. Run without --section first to generate all candidates.",
+            );
+        }
+        let Some(mut existing) = read_json_optional(&candidates_path) else {
+            emit::fail("READ_ERROR", "Failed to parse overall_assessment_candidates.json");
+        };
+        println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 40, "slot": slot, "section": sec}));
+        let novelty_achievement = if matches!(sec, "novelty_theme" | "achievements") {
+            fs::read_to_string(proj_root.join("outputs").join("novelty").join("novelty_achievement.md")).ok()
+        } else {
+            None
+        };
+        let (sys, usr) = build_oa_candidates_prompt(
+            abstract_text.as_deref(),
+            &check_data,
+            novelty_summary.as_ref(),
+            novelty_assessment.as_deref(),
+            journal_profile.as_ref(),
+            volume,
+            Some(sec),
+            focus_keys,
+            novelty_achievement.as_deref(),
+            tone_key,
+        );
+        println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model, "provider": provider, "section": sec}));
+        let res = chat_completion(
+            &prov,
+            &[json!({"role": "system", "content": sys}), json!({"role": "user", "content": usr})],
+            4_096,
+            Some(temperature),
+            120,
+            false,
+        );
+        if !res.ok {
+            emit::fail("LLM_CALL_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+        }
+        println!("{}", json!({"event": "progress", "task": task_id, "step": "parsing", "percent": 80, "slot": slot, "latency_ms": res.latency_ms}));
+        let Some(parsed) = parse_llm_json(res.content.as_deref().unwrap_or("")) else {
+            let preview = truncate_chars(res.content.as_deref().unwrap_or("(content empty)"), 500);
+            emit::fail("PARSE_ERROR", &format!("Failed to parse LLM response as JSON. Raw content (first 500 chars): {}", preview));
+        };
+        let Some(mut new_sec) = parsed.get("sections").and_then(|s| s.get(sec)).cloned() else {
+            emit::fail("INVALID_RESPONSE", &format!("LLM response missing section '{}'.", sec));
+        };
+
+        let is_focused = !focus_keys.is_empty() && !(focus_keys.len() == 1 && focus_keys[0] == "general");
+        if is_focused {
+            println!("{}", json!({"event": "progress", "task": task_id, "step": "translating", "percent": 70, "slot": slot, "section": sec}));
+            if let Some(cands) = new_sec.get_mut("candidates").and_then(|v| v.as_array_mut()) {
+                for c in cands {
+                    let en = c.get("text_en").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                    let ja_empty = c.get("text_ja").and_then(|v| v.as_str()).unwrap_or("").trim().is_empty();
+                    if !en.is_empty() && ja_empty {
+                        let tr = chat_completion(
+                            &prov,
+                            &[
+                                json!({"role": "system", "content": "Translate the English peer-review observation into natural, concise academic Japanese. Output ONLY the Japanese translation."}),
+                                json!({"role": "user", "content": en}),
+                            ],
+                            1_024,
+                            Some(0.0),
+                            60,
+                            false,
+                        );
+                        if tr.ok {
+                            let ja = tr.content.as_deref().unwrap_or("").trim().to_string();
+                            if let Some(co) = c.as_object_mut() {
+                                co.insert("text_ja".to_string(), json!(ja));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let now = jst_now_iso();
+        if let Some(ex_obj) = existing.as_object_mut() {
+            let secs = ex_obj.entry("sections").or_insert_with(|| json!({}));
+            if let Some(secs_obj) = secs.as_object_mut() {
+                let new_cands = new_sec.get("candidates").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                if !new_cands.is_empty() {
+                    let mut old_sec = secs_obj.get(sec).cloned().unwrap_or_else(|| json!({}));
+                    let mut old_cands = old_sec.get("candidates").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                    let mut ids: std::collections::HashSet<String> = old_cands
+                        .iter()
+                        .filter_map(|c| c.get("id").and_then(|v| v.as_str()).map(str::to_string))
+                        .collect();
+                    for mut c in new_cands {
+                        let base_id = c
+                            .get("id")
+                            .and_then(|v| v.as_str())
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or(&format!("{}_focused", sec))
+                            .to_string();
+                        let mut uid = base_id.clone();
+                        let mut suffix = 1usize;
+                        while ids.contains(&uid) {
+                            suffix += 1;
+                            uid = format!("{}_{}", base_id, suffix);
+                        }
+                        if let Some(co) = c.as_object_mut() {
+                            co.insert("id".to_string(), json!(uid));
+                        }
+                        ids.insert(uid);
+                        old_cands.push(c);
+                    }
+                    if let Some(oso) = old_sec.as_object_mut() {
+                        oso.insert("candidates".to_string(), Value::Array(old_cands));
+                    }
+                    secs_obj.insert(sec.to_string(), old_sec);
+                } else {
+                    secs_obj.insert(sec.to_string(), new_sec);
+                }
+            }
+            ex_obj.insert("generated_at".to_string(), json!(now));
+            ex_obj.insert("model".to_string(), json!(res.model));
+        }
+        if let Err(e) = fs::write(&candidates_path, serde_json::to_string_pretty(&existing).unwrap_or_default()) {
+            emit::fail("WRITE_ERROR", &format!("Failed to write overall_assessment_candidates.json: {}", e));
+        }
+        let proj_json = proj_root.join("project.json");
+        if let Some(mut proj) = read_json_optional(&proj_json) {
+            if let Some(obj) = proj.as_object_mut() {
+                obj.insert("updated_at".to_string(), json!(now));
+                let oa = obj.entry("overall_assessment").or_insert_with(|| json!({}));
+                if let Some(oao) = oa.as_object_mut() {
+                    oao.insert("candidates_at".to_string(), json!(now));
+                }
+            }
+            let _ = fs::write(&proj_json, serde_json::to_string_pretty(&proj).unwrap_or_default());
+        }
+        println!(
+            "{}",
+            json!({
+                "event": "done",
+                "task": task_id,
+                "section": sec,
+                "slot": slot,
+                "model": res.model,
+                "message": format!("Section '{}' regenerated and merged.", sec),
+            })
+        );
+        return;
+    }
+
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 40, "slot": slot}));
+    let (sys, usr) = build_oa_candidates_prompt(
+        abstract_text.as_deref(),
+        &check_data,
+        novelty_summary.as_ref(),
+        novelty_assessment.as_deref(),
+        journal_profile.as_ref(),
+        volume,
+        None,
+        &[],
+        None,
+        tone_key,
+    );
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "calling_llm", "percent": 60, "slot": slot, "model": model, "provider": provider}));
+    let (max_tok, timeout_sec) = if thinking_enabled { (16_384u64, 300u64) } else { (8_192u64, 120u64) };
+    let res = chat_completion(
+        &prov,
+        &[json!({"role": "system", "content": sys}), json!({"role": "user", "content": usr})],
+        max_tok,
+        Some(temperature),
+        timeout_sec,
+        thinking_enabled,
+    );
+    if !res.ok {
+        emit::fail("LLM_CALL_FAILED", &format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown error")));
+    }
+    println!("{}", json!({"event": "progress", "task": task_id, "step": "parsing", "percent": 80, "slot": slot, "latency_ms": res.latency_ms}));
+    let Some(parsed) = parse_llm_json(res.content.as_deref().unwrap_or("")) else {
+        let preview = truncate_chars(res.content.as_deref().unwrap_or("(content empty)"), 500);
+        emit::fail("PARSE_ERROR", &format!("Failed to parse LLM response as JSON. Raw content (first 500 chars): {}", preview));
+    };
+    let Some(sections) = parsed.get("sections").cloned() else {
+        emit::fail("INVALID_RESPONSE", "LLM response missing 'sections' key.");
+    };
+
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create output dir: {}", e));
+    }
+    let now = jst_now_iso();
+    let output_data = json!({
+        "generated_at": now,
+        "model": res.model,
+        "sections": sections,
+    });
+    if let Err(e) = fs::write(&candidates_path, serde_json::to_string_pretty(&output_data).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write overall_assessment_candidates.json: {}", e));
+    }
+
+    let mut selected_ids = Vec::new();
+    if let Some(secs_map) = sections.as_object() {
+        for sec_val in secs_map.values() {
+            if let Some(cands) = sec_val.get("candidates").and_then(|v| v.as_array()) {
+                for c in cands {
+                    if c.get("recommendation").and_then(|v| v.as_str()) == Some("high") {
+                        if let Some(id) = c.get("id").and_then(|v| v.as_str()) {
+                            selected_ids.push(json!(id));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Err(e) = fs::write(
+        out_dir.join("overall_assessment_selection.json"),
+        serde_json::to_string_pretty(&json!({"selected_ids": selected_ids})).unwrap_or_default(),
+    ) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write overall_assessment_selection.json: {}", e));
+    }
+
+    let proj_json = proj_root.join("project.json");
+    if let Some(mut proj) = read_json_optional(&proj_json) {
+        if let Some(obj) = proj.as_object_mut() {
+            obj.insert("updated_at".to_string(), json!(now));
+            let oa = obj.entry("overall_assessment").or_insert_with(|| json!({}));
+            if let Some(oao) = oa.as_object_mut() {
+                oao.insert("candidates_at".to_string(), json!(now));
+            }
+        }
+        let _ = fs::write(&proj_json, serde_json::to_string_pretty(&proj).unwrap_or_default());
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "section_count": sections.as_object().map(|m| m.len()).unwrap_or(0),
+            "selected_count": selected_ids.len(),
+            "message": "Overall assessment candidates generated.",
+        })
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
