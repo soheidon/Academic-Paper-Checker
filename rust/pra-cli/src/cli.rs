@@ -576,4 +576,208 @@ pub enum Commands {
         #[arg(long = "api-key-env")]
         api_key_env: Option<String>,
     },
+
+    /// Translate a check result (summary + findings) from English to Japanese.
+    TranslateCheckResult {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Translate external_check.json reasoning fields to Japanese.
+    TranslateExternalCheck {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url", default_value = "")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long, default_value_t = 0.0)]
+        temperature: f64,
+    },
+
+    /// Translate untranslated external check and reevaluation reasoning to Japanese.
+    TranslateCardJa {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url", default_value = "")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long, default_value_t = 0.0)]
+        temperature: f64,
+    },
+
+    /// Translate final result markdown content from English to Japanese.
+    TranslateResultContent {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        kind: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Apply user instructions to edit overall_assessment.md.
+    EditResultContent {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        instruction: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Translate manuscript sections from English to Japanese with SHA-256 staleness tracking.
+    TranslateSectionsJa {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+
+        #[arg(long)]
+        temperature: Option<f64>,
+
+        #[arg(long, default_value_t = false)]
+        force: bool,
+
+        #[arg(long = "section-id")]
+        section_id: Option<String>,
+    },
+
+    /// Translate novelty check content from English to Japanese.
+    TranslateNoveltyContent {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        kind: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
 }

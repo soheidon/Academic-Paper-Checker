@@ -372,6 +372,163 @@ fn main() {
                 api_key_env.as_deref(),
             );
         }
+        Commands::TranslateCheckResult {
+            project,
+            check,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::llm_translate::cmd_translate_check_result(
+                &project,
+                &check,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
+        Commands::TranslateExternalCheck {
+            project,
+            check,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            temperature,
+        } => {
+            lib::commands::llm_translate::cmd_translate_external_check(
+                &project,
+                &check,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                temperature,
+            );
+        }
+        Commands::TranslateCardJa {
+            project,
+            check,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            temperature,
+        } => {
+            lib::commands::llm_translate::cmd_translate_card_ja(
+                &project,
+                &check,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                temperature,
+            );
+        }
+        Commands::TranslateResultContent {
+            project,
+            kind,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::llm_translate::cmd_translate_result_content(
+                &project,
+                &kind,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
+        Commands::EditResultContent {
+            project,
+            instruction,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::llm_translate::cmd_edit_result_content(
+                &project,
+                &instruction,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
+        Commands::TranslateSectionsJa {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+            temperature,
+            force,
+            section_id,
+        } => {
+            lib::commands::llm_translate::cmd_translate_sections_ja(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+                temperature,
+                force,
+                section_id.as_deref(),
+            );
+        }
+        Commands::TranslateNoveltyContent {
+            project,
+            kind,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::llm_translate::cmd_translate_novelty_content(
+                &project,
+                &kind,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
     }
 }
 
