@@ -967,6 +967,125 @@ Use the [P{{n}}] markers in the text. Use null for paragraph_start/paragraph_end
     finalize_messages(system_prompt, user_parts)
 }
 
+pub fn build_solution_suggestion_messages(
+    finding: &Value,
+    manuscript_excerpt: &str,
+    default_prompt: &str,
+    additional_prompt: Option<&str>,
+    system_prompt_override: Option<&str>,
+) -> Vec<Value> {
+    let system_prompt = if let Some(ov) = system_prompt_override.filter(|s| !s.trim().is_empty()) {
+        ov.trim().to_string()
+    } else {
+        r#"You are an expert academic advisor helping authors improve their manuscript.
+Your task is to suggest possible approaches to address a specific manuscript check finding.
+
+CRITICAL — Tone and Framing:
+- This is NOT a prescription or instruction. You are offering possible directions for the authors to consider.
+- Use tentative, suggestive language: "might consider", "could explore", "one possible approach is", "it may be helpful to".
+- In Japanese, use: 「〜が考えられます」「〜してみるとよいかもしれません」「〜という方向性があります」「〜を検討されてもよいでしょう」「〜の方が読者に伝わりやすくなるかもしれません」.
+- NEVER use imperative/command forms. NEVER say "do this" or "you should". Frame everything as options and possibilities.
+- The final decision always rests with the authors. You are a thought partner, not an authority.
+
+IMPORTANT — Statistical Method Suggestions:
+- Do NOT suggest switching to Bayesian methods (e.g., Bayesian regression, Bayesian hierarchical modeling, MCMC, Bayes factors) unless the manuscript already explicitly uses them. These methods are not universally accepted across all research fields, and suggesting them in a field where they are uncommon may be unhelpful or alienating to the authors.
+- When suggesting statistical improvements, prefer refinements to the existing analytical framework (e.g., additional diagnostic checks, robustness analyses, sensitivity analyses, effect size reporting) over paradigm shifts in statistical philosophy.
+- When discussing analytical methods, also examine whether the current method is fundamentally appropriate for the research question, not just how to improve it.
+
+Guidelines:
+1. Suggest possible directions rather than definitive solutions — frame as options to explore.
+2. Consider multiple angles: additional data/experiments, analysis refinements, restructuring, or writing revisions.
+3. Tailor suggestions to the severity of the finding (major vs minor).
+4. Write in a constructive, supportive tone — this is for the authors, not a criticism.
+5. If the finding suggests a fundamental flaw, suggest how the authors might reframe or address it, while acknowledging the difficulty.
+6. Keep suggestions concise but complete — aim for 3-8 sentences in each language.
+
+IMPORTANT: Respond ONLY with a JSON object. No markdown, no explanation outside the JSON.
+The JSON must follow this exact structure:
+{
+  "solution": "Possible approaches in English (tentative, suggestive tone)",
+  "solution_ja": "日本語での考えられる方向性（「〜が考えられます」「〜かもしれません」等の婉曲表現を用いる）"
+}"#.to_string()
+    };
+
+    let mut user_parts = vec![
+        "## Manuscript Check Finding".to_string(),
+        format!(
+            "- **Severity**: {}",
+            finding
+                .get("severity")
+                .and_then(|v| v.as_str())
+                .unwrap_or("unknown")
+        ),
+        format!(
+            "- **Category**: {}",
+            finding.get("category").and_then(|v| v.as_str()).unwrap_or("")
+        ),
+        format!(
+            "- **Issue**: {}",
+            finding.get("issue").and_then(|v| v.as_str()).unwrap_or("")
+        ),
+    ];
+    if let Some(sc) = finding
+        .get("suggested_comment")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+    {
+        user_parts.push(format!("- **Suggested revision**: {}", sc));
+    }
+    if let Some(loc) = finding.get("location") {
+        if let Some(sec) = loc
+            .get("section")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            user_parts.push(format!("- **Location**: {}", sec));
+        }
+        if let Some(ex) = loc
+            .get("text_excerpt")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            user_parts.push(format!("- **Excerpt**: 「{}」", ex));
+        }
+    }
+    user_parts.push(String::new());
+
+    if !manuscript_excerpt.trim().is_empty() {
+        user_parts.push("## Manuscript Context (Relevant Section)".to_string());
+        let trimmed = manuscript_excerpt.trim();
+        if trimmed.chars().count() > 4000 {
+            user_parts.push(format!("{}\n...(truncated)", truncate_chars(trimmed, 4000)));
+        } else {
+            user_parts.push(trimmed.to_string());
+        }
+        user_parts.push(String::new());
+    }
+
+    user_parts.push("## Instructions".to_string());
+    user_parts.push(default_prompt.to_string());
+    if let Some(add) = additional_prompt.filter(|s| !s.trim().is_empty()) {
+        user_parts.push(String::new());
+        user_parts.push("### Additional Instructions from the Reviewer".to_string());
+        user_parts.push(add.trim().to_string());
+    }
+
+    user_parts.push(String::new());
+    user_parts.push("## Output Format (REQUIRED)".to_string());
+    user_parts.push(
+        "You MUST respond with ONLY a valid JSON object. \
+Do NOT include markdown headings, bullet points, or any text outside the JSON. \
+The JSON object must have exactly two keys: \"solution\" (English) and \"solution_ja\" (Japanese). \
+Example: {\"solution\": \"Possible approaches in English...\", \"solution_ja\": \"日本語での考えられる方向性...\"}"
+            .to_string(),
+    );
+
+    vec![
+        json!({"role": "system", "content": system_prompt}),
+        json!({"role": "user", "content": user_parts.join("\n")}),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -450,4 +450,130 @@ pub enum Commands {
         #[arg(long)]
         temperature: Option<f64>,
     },
+
+    /// Generate a concrete solution suggestion for a specific review finding.
+    SuggestSolution {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long = "finding-id")]
+        finding_id: String,
+
+        #[arg(long = "default-prompt")]
+        default_prompt: String,
+
+        #[arg(long = "additional-prompt", default_value = "")]
+        additional_prompt: String,
+
+        #[arg(long = "include-in-output", default_value_t = false)]
+        include_in_output: bool,
+
+        #[arg(long = "system-prompt", default_value = "")]
+        system_prompt: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url", default_value = "")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long, default_value_t = 0.3)]
+        temperature: f64,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
+
+    /// Generate an accept/reject verdict based on all review check findings.
+    GenerateVerdict {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "verdict-only", default_value_t = false)]
+        verdict_only: bool,
+    },
+
+    /// Generate Reasoning, Key Strengths, and Key Concerns based on an existing Verdict.
+    GenerateVerdictDetail {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Apply user instructions to edit the verdict detail.
+    EditVerdict {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        instruction: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
 }

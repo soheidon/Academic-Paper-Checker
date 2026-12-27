@@ -63,6 +63,11 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   // Phase 5A: LLM client & core review checks
   "test-llm",
   "run-check",
+  // Phase 5B (partial): solution suggestion & verdict commands
+  "suggest-solution",
+  "generate-verdict",
+  "generate-verdict-detail",
+  "edit-verdict",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */

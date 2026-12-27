@@ -276,6 +276,102 @@ fn main() {
                 temperature,
             );
         }
+        Commands::SuggestSolution {
+            project,
+            check,
+            slot,
+            finding_id,
+            default_prompt,
+            additional_prompt,
+            include_in_output,
+            system_prompt,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            temperature,
+            thinking_enabled,
+        } => {
+            lib::commands::llm_verdict::cmd_suggest_solution(
+                &project,
+                &check,
+                &slot,
+                &finding_id,
+                &default_prompt,
+                &additional_prompt,
+                include_in_output,
+                &system_prompt,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                temperature,
+                thinking_enabled,
+            );
+        }
+        Commands::GenerateVerdict {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            verdict_only,
+        } => {
+            lib::commands::llm_verdict::cmd_generate_verdict(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                verdict_only,
+            );
+        }
+        Commands::GenerateVerdictDetail {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::llm_verdict::cmd_generate_verdict_detail(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
+        Commands::EditVerdict {
+            project,
+            instruction,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::llm_verdict::cmd_edit_verdict(
+                &project,
+                &instruction,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
     }
 }
 
