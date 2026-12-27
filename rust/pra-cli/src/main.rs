@@ -529,6 +529,31 @@ fn main() {
                 api_key_env.as_deref(),
             );
         }
+        Commands::ReEvaluate {
+            project,
+            check,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            thinking_enabled,
+            temperature,
+        } => {
+            lib::commands::llm_verdict::cmd_re_evaluate(
+                &project,
+                &check,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                thinking_enabled,
+                temperature,
+            );
+        }
     }
 }
 

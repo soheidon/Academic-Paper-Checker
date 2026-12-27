@@ -63,11 +63,12 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   // Phase 5A: LLM client & core review checks
   "test-llm",
   "run-check",
-  // Phase 5B (partial): solution suggestion & verdict commands
+  // Phase 5B: solution suggestion, verdict, & re-evaluate commands
   "suggest-solution",
   "generate-verdict",
   "generate-verdict-detail",
   "edit-verdict",
+  "re-evaluate",
   // Phase 5C: translation & result edit commands (complete)
   "translate-check-result",
   "translate-external-check",

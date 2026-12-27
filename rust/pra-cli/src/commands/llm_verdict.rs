@@ -839,6 +839,254 @@ in English, no additional commentary.";
     );
 }
 
+/// `re-evaluate`: Adjudicate disputed findings in external_check.json and write reevaluation.json.
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_re_evaluate(
+    project_dir: &str,
+    check_name: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    thinking_enabled: bool,
+    temperature: Option<f64>,
+) {
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail(
+            "MISSING_API_KEY",
+            "No API key provided (use --api-key or --api-key-env).",
+        );
+    };
+
+    let check_dir = Path::new(project_dir).join("outputs").join(check_name);
+    let ec_path = check_dir.join("external_check.json");
+    if !ec_path.is_file() {
+        emit::fail(
+            "NO_EXTERNAL_CHECK",
+            "No external evaluation found. Run external check first.",
+        );
+    }
+    let Some(ec_data) = read_json_optional(&ec_path) else {
+        emit::fail("READ_ERROR", "Failed to read or parse external_check.json");
+    };
+
+    let disputed: Vec<Value> = ec_data
+        .get("verdicts")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter(|v| {
+                    matches!(
+                        v.get("verdict").and_then(|x| x.as_str()),
+                        Some("disagree") | Some("partial")
+                    )
+                })
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+
+    if disputed.is_empty() {
+        println!(
+            "{}",
+            json!({
+                "event": "done",
+                "task": "re-evaluate",
+                "check": check_name,
+                "slot": slot,
+                "disputed_count": 0,
+                "message": "No disputed items found — nothing to re-evaluate.",
+            })
+        );
+        return;
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "progress",
+            "task": "re-evaluate",
+            "step": "load",
+            "percent": 10,
+            "check": check_name,
+            "disputed_count": disputed.len(),
+        })
+    );
+
+    let merged_path = check_dir.join("merged.section.json");
+    if !merged_path.is_file() {
+        emit::fail(
+            "NO_MERGED_RESULT",
+            "No merged result found. Run merge-section first.",
+        );
+    }
+    let Some(merged) = read_json_optional(&merged_path) else {
+        emit::fail("READ_ERROR", "Failed to read or parse merged.section.json");
+    };
+    let comment_map: std::collections::HashMap<String, Value> = merged
+        .get("comments")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|c| {
+                    c.get("comment_id")
+                        .and_then(|v| v.as_str())
+                        .map(|id| (id.to_string(), c.clone()))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+    let (max_tok, timeout_sec) = if thinking_enabled {
+        (16_384u64, 300u64)
+    } else {
+        (4_096u64, 120u64)
+    };
+    let temp = temperature.unwrap_or(0.0);
+
+    let mut verdicts: Vec<Value> = Vec::new();
+    for (i, dv) in disputed.iter().enumerate() {
+        let cid = dv.get("comment_id").and_then(|v| v.as_str()).unwrap_or("");
+        let Some(comment) = comment_map.get(cid) else {
+            continue;
+        };
+        let dv_verdict = dv.get("verdict").and_then(|v| v.as_str()).unwrap_or("");
+        let verdict_label = match dv_verdict {
+            "disagree" => "disagree (this criticism is unnecessary)",
+            "partial" => "partial (partially agree)",
+            other => other,
+        };
+        let suggested = comment
+            .get("suggested_author_comment")
+            .or_else(|| comment.get("suggested_comment"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+
+        let msgs = vec![
+            json!({
+                "role": "system",
+                "content": "You are a pre-submission manuscript checker. An automated check and an external evaluation disagree about the finding below. Judge which opinion is correct, then write the final comment text that will be shown to the paper's authors. Respond in JSON."
+            }),
+            json!({
+                "role": "user",
+                "content": format!(
+                    "## Review Tool's Finding\n- Severity: {}\n- Category: {}\n- Issue: {}\n- Suggested revision: {}\n\n\
+## External Evaluation's Objection\n- Verdict: {}\n- Reasoning: {}\n\n\
+## Instructions\n\
+1. Judge whose opinion is correct and respond in JSON.\n\
+2. Write the final comment text (author_comment / author_comment_ja) as if addressing the paper's authors directly. Use polite, constructive academic language. Do NOT mention the tool, external evaluation, or this adjudication process.\n\
+3. If verdict is tool_correct: restate the tool's finding in clear, author-facing language.\n\
+4. If verdict is external_correct: set author_comment to null (the criticism should be dismissed).\n\
+5. If verdict is partial: write a modified version incorporating the valid portions of both sides.\n\n\
+Respond in this JSON format:\n\
+{{\"comment_id\": \"{}\", \"verdict\": \"tool_correct\"|\"external_correct\"|\"partial\", \"reasoning\": \"Brief explanation of your judgment (English, internal use only)\", \"reasoning_ja\": \"Brief explanation of your judgment (Japanese, internal use only)\", \"author_comment\": \"Final comment for authors (English, or null if dismissed)\", \"author_comment_ja\": \"Final comment for authors (Japanese, or null if dismissed)\"}}",
+                    comment.get("severity").and_then(|v| v.as_str()).unwrap_or("unknown"),
+                    comment.get("category").and_then(|v| v.as_str()).unwrap_or(""),
+                    comment.get("issue").and_then(|v| v.as_str()).unwrap_or(""),
+                    suggested,
+                    verdict_label,
+                    dv.get("reasoning").and_then(|v| v.as_str()).unwrap_or(""),
+                    cid,
+                )
+            }),
+        ];
+
+        println!(
+            "{}",
+            json!({
+                "event": "progress",
+                "task": "re-evaluate",
+                "step": "calling_llm",
+                "percent": 20 + ((i as f64 / disputed.len().max(1) as f64) * 60.0) as u64,
+                "check": check_name,
+                "current": i + 1,
+                "total": disputed.len(),
+                "comment_id": cid,
+            })
+        );
+
+        let res = chat_completion(&prov, &msgs, max_tok, Some(temp), timeout_sec, thinking_enabled);
+        if !res.ok {
+            verdicts.push(json!({
+                "comment_id": cid,
+                "verdict": "error",
+                "reasoning": format!("LLM call failed: {}", res.error.as_deref().unwrap_or("Unknown")),
+            }));
+            continue;
+        }
+        let Some(parsed) = parse_llm_json(res.content.as_deref().unwrap_or("")) else {
+            verdicts.push(json!({
+                "comment_id": cid,
+                "verdict": "error",
+                "reasoning": "Failed to parse LLM response as JSON",
+            }));
+            continue;
+        };
+        verdicts.push(json!({
+            "comment_id": cid,
+            "verdict": parsed.get("verdict").and_then(|v| v.as_str()).unwrap_or("unknown"),
+            "reasoning": parsed.get("reasoning").and_then(|v| v.as_str()).unwrap_or(""),
+            "reasoning_ja": parsed.get("reasoning_ja").and_then(|v| v.as_str()).unwrap_or(""),
+            "author_comment": parsed.get("author_comment").cloned().unwrap_or(Value::Null),
+            "author_comment_ja": parsed.get("author_comment_ja").cloned().unwrap_or(Value::Null),
+        }));
+    }
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "re-evaluate", "step": "save", "percent": 90, "check": check_name})
+    );
+
+    if let Err(e) = fs::create_dir_all(&check_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create output dir: {}", e));
+    }
+    let output = json!({
+        "check_name": check_name,
+        "generated_at": jst_now_iso(),
+        "model": model,
+        "slot": slot,
+        "verdicts": verdicts,
+    });
+    let out_path = check_dir.join("reevaluation.json");
+    if let Err(e) = fs::write(&out_path, serde_json::to_string_pretty(&output).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write reevaluation.json: {}", e));
+    }
+
+    let count = |label: &str| {
+        verdicts
+            .iter()
+            .filter(|v| v.get("verdict").and_then(|x| x.as_str()) == Some(label))
+            .count()
+    };
+    let tool_correct = count("tool_correct");
+    let external_correct = count("external_correct");
+    let partial = count("partial");
+    let errors = count("error");
+    let err_suffix = if errors > 0 {
+        format!(", {} errors", errors)
+    } else {
+        String::new()
+    };
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": "re-evaluate",
+            "check": check_name,
+            "slot": slot,
+            "disputed_count": disputed.len(),
+            "tool_correct": tool_correct,
+            "external_correct": external_correct,
+            "partial": partial,
+            "errors": errors,
+            "message": format!("Re-evaluation complete ({} tool, {} external, {} partial{}).", tool_correct, external_correct, partial, err_suffix),
+        })
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

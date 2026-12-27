@@ -780,4 +780,37 @@ pub enum Commands {
         #[arg(long = "api-key-env")]
         api_key_env: Option<String>,
     },
+
+    /// Re-evaluate disputed findings using a reviewer LLM as adjudicator.
+    ReEvaluate {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
 }
