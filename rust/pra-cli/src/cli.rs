@@ -390,4 +390,64 @@ pub enum Commands {
         #[arg(long = "api-key-env")]
         api_key_env: Option<String>,
     },
+
+    /// Test connection to an OpenAI-compatible LLM endpoint.
+    TestLlm {
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
+
+    /// Run an LLM review check on the manuscript.
+    RunCheck {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        check: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+
+        #[arg(long)]
+        temperature: Option<f64>,
+    },
 }

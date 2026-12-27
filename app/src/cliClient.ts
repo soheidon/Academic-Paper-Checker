@@ -60,6 +60,9 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "citation-db-cinii",
   "citation-db-google-books",
   "search-reference-candidates",
+  // Phase 5A: LLM client & core review checks
+  "test-llm",
+  "run-check",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */

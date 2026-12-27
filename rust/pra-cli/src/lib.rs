@@ -7,6 +7,8 @@ pub mod emit;
 pub mod final_merge;
 pub mod http_client;
 pub mod json_repair;
+pub mod llm_client;
+pub mod llm_prompts;
 pub mod merge;
 pub mod section_normalizer;
 pub mod txt_writer;
