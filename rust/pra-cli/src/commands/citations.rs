@@ -1249,6 +1249,313 @@ pub fn cmd_citation_db_semantic_scholar(
     );
 }
 
+pub fn cmd_citation_db_cinii(project_dir: &str, appid: Option<&str>) {
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "citation-db-cinii", "step": "validate", "percent": 0})
+    );
+    let proj_path = Path::new(project_dir);
+    let proj_json = proj_path.join("project.json");
+    if !proj_json.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found. Run init-project first.");
+    }
+    let citations_dir = proj_path.join("citations");
+    let refs_path = citations_dir.join("references_split.json");
+    if !refs_path.is_file() {
+        emit::fail(
+            "NO_REFERENCES_SPLIT",
+            "citations/references_split.json not found. Run extract-citations first.",
+        );
+    }
+
+    let Some(appid_val) = appid.map(str::trim).filter(|s| !s.is_empty()) else {
+        println!(
+            "{}",
+            json!({"event": "progress", "task": "citation-db-cinii", "step": "skip", "percent": 100})
+        );
+        println!(
+            "{}",
+            json!({
+                "event": "done",
+                "task": "citation-db-cinii",
+                "matched": 0,
+                "unmatched": 0,
+                "message": "CiNii API appid not provided; skipping.",
+            })
+        );
+        return;
+    };
+
+    let refs_split: Value = match fs::read_to_string(&refs_path)
+        .ok()
+        .and_then(|c| serde_json::from_str(&c).ok())
+    {
+        Some(v) => v,
+        None => emit::fail("READ_ERROR", "Failed to read or parse references_split.json"),
+    };
+
+    let mut skip_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
+    if let Ok(content) = fs::read_to_string(citations_dir.join("db_verified_references.json")) {
+        if let Ok(v) = serde_json::from_str::<Value>(&content) {
+            if let Some(arr) = v.get("items").and_then(|a| a.as_array()) {
+                for it in arr {
+                    if let Some(rid) = it.get("reference_id").and_then(|s| s.as_str()) {
+                        skip_ids.insert(rid.to_string());
+                    }
+                }
+            }
+        }
+    }
+    if let Ok(content) = fs::read_to_string(citations_dir.join("db_google_books_candidates.json")) {
+        if let Ok(v) = serde_json::from_str::<Value>(&content) {
+            if let Some(arr) = v.get("items").and_then(|a| a.as_array()) {
+                for it in arr {
+                    let has_cand = it.get("best_candidate").is_some_and(|x| !x.is_null())
+                        || it.get("all_candidates").and_then(|a| a.as_array()).is_some_and(|a| !a.is_empty());
+                    if has_cand {
+                        if let Some(rid) = it.get("reference_id").and_then(|s| s.as_str()) {
+                            skip_ids.insert(rid.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let all_items = refs_split.get("items").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let target_items: Vec<Value> = all_items
+        .iter()
+        .filter(|r| {
+            r.get("reference_id")
+                .and_then(|s| s.as_str())
+                .map(|rid| !skip_ids.contains(rid))
+                .unwrap_or(true)
+        })
+        .cloned()
+        .collect();
+    let filtered = json!({
+        "total_references": target_items.len(),
+        "items": target_items,
+    });
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "citation-db-cinii", "step": "verify", "percent": 40, "reference_count": filtered["total_references"]})
+    );
+    let result = match crate::citations_db::cinii::verify_cinii(&filtered, appid_val) {
+        Ok(r) => r,
+        Err(e) => emit::fail("CITATION_DB_ERROR", &format!("CiNii verification failed: {}", e)),
+    };
+
+    if let Err(e) = fs::create_dir_all(&citations_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create citations dir: {}", e));
+    }
+    let items = result.get("items").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let unmatched: Vec<Value> = items
+        .iter()
+        .filter(|it| it.get("status").and_then(|v| v.as_str()) != Some("matched"))
+        .cloned()
+        .collect();
+    for (name, val) in [
+        ("db_cinii_results.json", result.clone()),
+        ("db_cinii_unmatched.json", json!({"items": unmatched})),
+    ] {
+        let p = citations_dir.join(name);
+        if let Err(e) = fs::write(&p, serde_json::to_string_pretty(&val).unwrap_or_default()) {
+            emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", p.display(), e));
+        }
+    }
+    merge_into_verified_references(&citations_dir, &result, "CiNii", "cinii_result");
+
+    let matched_count = result.get("matched_count").and_then(|v| v.as_u64()).unwrap_or(0);
+    let unmatched_count = result.get("unmatched_count").and_then(|v| v.as_u64()).unwrap_or(0);
+    let ts = jst_now_iso();
+    let _ = fs::create_dir_all(proj_path.join("logs"));
+    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(proj_path.join("logs").join("citation_db.log")) {
+        let _ = writeln!(f, "[{}] citation-db-cinii: matched={}, unmatched={}", ts, matched_count, unmatched_count);
+    }
+
+    let status_path = proj_path.join("status").join("task_status.json");
+    if status_path.is_file() {
+        if let Ok(content) = fs::read_to_string(&status_path) {
+            if let Ok(mut st) = serde_json::from_str::<Value>(&content) {
+                if let Some(obj) = st.as_object_mut() {
+                    obj.insert("citation_db_cinii".to_string(), json!("done"));
+                }
+                if let Err(e) = fs::write(&status_path, serde_json::to_string_pretty(&st).unwrap_or_default()) {
+                    emit::fail("WRITE_ERROR", &format!("Failed to update task_status.json: {}", e));
+                }
+            }
+        }
+    }
+
+    let mut proj: Value = match fs::read_to_string(&proj_json).ok().and_then(|c| serde_json::from_str(&c).ok()) {
+        Some(v) => v,
+        None => emit::fail("READ_ERROR", "Failed to read or parse project.json"),
+    };
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(ts));
+    }
+    if let Err(e) = fs::write(&proj_json, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": "citation-db-cinii",
+            "matched": matched_count,
+            "unmatched": unmatched_count,
+            "message": "CiNii verification complete.",
+        })
+    );
+}
+
+pub fn cmd_citation_db_google_books(
+    project_dir: &str,
+    max_results: usize,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+) {
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "citation-db-google-books", "step": "validate", "percent": 0})
+    );
+    let proj_path = Path::new(project_dir);
+    let proj_json = proj_path.join("project.json");
+    if !proj_json.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found. Run init-project first.");
+    }
+    let citations_dir = proj_path.join("citations");
+    let refs_path = citations_dir.join("references_split.json");
+    if !refs_path.is_file() {
+        emit::fail(
+            "NO_REFERENCES_SPLIT",
+            "citations/references_split.json not found. Run extract-citations first.",
+        );
+    }
+
+    let resolved_key = crate::http_client::resolve_secret(
+        api_key,
+        api_key_env,
+        Some("GOOGLE_BOOKS_API_KEY"),
+    );
+
+    let refs_split: Value = match fs::read_to_string(&refs_path)
+        .ok()
+        .and_then(|c| serde_json::from_str(&c).ok())
+    {
+        Some(v) => v,
+        None => emit::fail("READ_ERROR", "Failed to read or parse references_split.json"),
+    };
+    let llm_repairs: Option<Value> = fs::read_to_string(citations_dir.join("references_repaired_llm.json"))
+        .ok()
+        .and_then(|c| serde_json::from_str(&c).ok());
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "citation-db-google-books", "step": "search", "percent": 30})
+    );
+    let result = match crate::citations_db::google_books::search_google_books(
+        &refs_split,
+        llm_repairs.as_ref(),
+        resolved_key.as_deref(),
+        max_results,
+    ) {
+        Ok(r) => r,
+        Err(e) => emit::fail("CITATION_DB_ERROR", &format!("Google Books search failed: {}", e)),
+    };
+
+    if let Err(e) = fs::create_dir_all(&citations_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create citations dir: {}", e));
+    }
+    let gb_path = citations_dir.join("db_google_books_results.json");
+    if let Err(e) = fs::write(&gb_path, serde_json::to_string_pretty(&result).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", gb_path.display(), e));
+    }
+
+    let total_searched = result.get("total_searched").and_then(|v| v.as_u64()).unwrap_or(0);
+    let candidate_count = result.get("candidate_count").and_then(|v| v.as_u64()).unwrap_or(0);
+    let no_candidate_count = result.get("no_candidate_count").and_then(|v| v.as_u64()).unwrap_or(0);
+    let ts = jst_now_iso();
+
+    let mut cand_items = Vec::new();
+    if let Some(arr) = result.get("items").and_then(|v| v.as_array()) {
+        for item in arr {
+            let rid = item.get("reference_id").cloned().unwrap_or(Value::Null);
+            let cands = item.get("candidates").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let best = cands.first().cloned();
+            let status = if let Some(ref b) = best {
+                let conf = b.get("confidence").and_then(|v| v.as_str()).unwrap_or("high");
+                format!("book_candidate_{}", conf)
+            } else {
+                "no_google_books_candidate".to_string()
+            };
+            cand_items.push(json!({
+                "reference_id": rid,
+                "best_candidate": best,
+                "all_candidates": cands,
+                "status": status,
+            }));
+        }
+    }
+    let candidates_payload = json!({
+        "total_searched": total_searched,
+        "candidate_count": candidate_count,
+        "no_candidate_count": no_candidate_count,
+        "generated_at": ts,
+        "items": cand_items,
+    });
+    let cand_path = citations_dir.join("db_google_books_candidates.json");
+    if let Err(e) = fs::write(&cand_path, serde_json::to_string_pretty(&candidates_payload).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", cand_path.display(), e));
+    }
+
+    let _ = fs::create_dir_all(proj_path.join("logs"));
+    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(proj_path.join("logs").join("citation_db.log")) {
+        let _ = writeln!(f, "[{}] citation-db-google-books: searched={}, candidates={}, no_candidate={}", ts, total_searched, candidate_count, no_candidate_count);
+    }
+
+    let status_path = proj_path.join("status").join("task_status.json");
+    if status_path.is_file() {
+        if let Ok(content) = fs::read_to_string(&status_path) {
+            if let Ok(mut st) = serde_json::from_str::<Value>(&content) {
+                if let Some(obj) = st.as_object_mut() {
+                    obj.insert("google_books".to_string(), json!("done"));
+                }
+                if let Err(e) = fs::write(&status_path, serde_json::to_string_pretty(&st).unwrap_or_default()) {
+                    emit::fail("WRITE_ERROR", &format!("Failed to update task_status.json: {}", e));
+                }
+            }
+        }
+    }
+
+    let mut proj: Value = match fs::read_to_string(&proj_json).ok().and_then(|c| serde_json::from_str(&c).ok()) {
+        Some(v) => v,
+        None => emit::fail("READ_ERROR", "Failed to read or parse project.json"),
+    };
+    if let Some(obj) = proj.as_object_mut() {
+        obj.insert("updated_at".to_string(), json!(ts));
+        obj.insert("google_books_done".to_string(), json!(true));
+    }
+    if let Err(e) = fs::write(&proj_json, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": "citation-db-google-books",
+            "candidates_found": candidate_count,
+            "no_candidate": no_candidate_count,
+            "searched": total_searched,
+            "message": format!("Google Books search complete: {} candidates found, {} with no candidates.", candidate_count, no_candidate_count),
+        })
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1345,4 +1652,109 @@ mod tests {
         assert!(csv_raw.starts_with('\u{feff}'));
         assert!(csv_raw.contains("\"\"Quoted\"\""));
     }
+}
+
+pub fn cmd_search_reference_candidates(
+    project_dir: &str,
+    reference_id: &str,
+    source: &str,
+    fields: &str,
+    max_results: usize,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+) {
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "search-reference-candidates", "step": "validate", "percent": 0})
+    );
+    let proj_path = Path::new(project_dir);
+    let proj_json = proj_path.join("project.json");
+    if !proj_json.is_file() {
+        emit::fail("NO_PROJECT", "project.json not found. Run init-project first.");
+    }
+
+    let valid_sources = ["crossref", "pubmed", "google_books", "semantic_scholar", "cinii"];
+    if !valid_sources.contains(&source) {
+        emit::fail(
+            "INVALID_SOURCE",
+            &format!("Unknown source '{}'. Expected one of: crossref, pubmed, google_books, semantic_scholar, cinii.", source),
+        );
+    }
+
+    let default_env = match source {
+        "google_books" => Some("GOOGLE_BOOKS_API_KEY"),
+        "semantic_scholar" => Some("SEMANTIC_SCHOLAR_API_KEY"),
+        "cinii" => Some("CINII_APPID"),
+        _ => None,
+    };
+    let resolved_key = crate::http_client::resolve_secret(api_key, api_key_env, default_env);
+
+    println!(
+        "{}",
+        json!({
+            "event": "progress",
+            "task": "search-reference-candidates",
+            "step": "search",
+            "percent": 30,
+            "reference_id": reference_id,
+            "source": source,
+            "fields": fields,
+        })
+    );
+
+    let candidates = match crate::citations_db::manual_search::search_manual(
+        proj_path,
+        reference_id,
+        source,
+        fields,
+        max_results,
+        resolved_key.as_deref(),
+    ) {
+        Ok(c) => c,
+        Err(e) => emit::fail("SEARCH_ERROR", &format!("Search failed: {}", e)),
+    };
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": "search-reference-candidates", "step": "save", "percent": 80})
+    );
+
+    for cand in &candidates {
+        let mut ev = cand.clone();
+        if let Some(obj) = ev.as_object_mut() {
+            obj.insert("event".to_string(), json!("candidate"));
+        }
+        println!("{}", ev);
+    }
+
+    let out_dir = proj_path.join("citations").join("manual_search_candidates");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create manual_search_candidates dir: {}", e));
+    }
+    let fhash = crate::citations_db::manual_search::fields_hash(source, fields);
+    let out_name = format!("{}_{}_{}.json", reference_id, source, fhash);
+    let out_path = out_dir.join(&out_name);
+    let payload = json!({
+        "reference_id": reference_id,
+        "source": source,
+        "fields": fields,
+        "candidates": candidates,
+        "generated_at": jst_now_iso(),
+    });
+    if let Err(e) = fs::write(&out_path, serde_json::to_string_pretty(&payload).unwrap_or_default()) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write {}: {}", out_path.display(), e));
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": "search-reference-candidates",
+            "reference_id": reference_id,
+            "source": source,
+            "candidate_count": candidates.len(),
+            "saved_to": out_name,
+            "message": format!("Found {} candidates for {}", candidates.len(), reference_id),
+        })
+    );
 }

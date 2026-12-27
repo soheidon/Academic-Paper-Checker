@@ -56,6 +56,10 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "citation-db-crossref",
   "citation-db-pubmed",
   "citation-db-semantic-scholar",
+  // Phase 4C: CiNii & Google Books & manual search
+  "citation-db-cinii",
+  "citation-db-google-books",
+  "search-reference-candidates",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */

@@ -342,4 +342,52 @@ pub enum Commands {
         #[arg(long = "api-key-env")]
         api_key_env: Option<String>,
     },
+
+    /// Verify references against CiNii Research API.
+    CitationDbCinii {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        appid: Option<String>,
+    },
+
+    /// Search Google Books for book-like unmatched references.
+    CitationDbGoogleBooks {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "max-results", default_value_t = 5)]
+        max_results: usize,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
+
+    /// Manually search candidates for a single reference against a selected DB source.
+    SearchReferenceCandidates {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long = "reference-id")]
+        reference_id: String,
+
+        #[arg(long)]
+        source: String,
+
+        #[arg(long, default_value = "title,author,year")]
+        fields: String,
+
+        #[arg(long = "max-results", default_value_t = 5)]
+        max_results: usize,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+    },
 }

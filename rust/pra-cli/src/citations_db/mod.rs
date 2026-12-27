@@ -2,7 +2,10 @@
 //! for literature database verification clients (Crossref, PubMed, CiNii,
 //! Semantic Scholar, Google Books).
 
+pub mod cinii;
 pub mod crossref;
+pub mod google_books;
+pub mod manual_search;
 pub mod pubmed;
 pub mod semantic_scholar;
 

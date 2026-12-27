@@ -195,6 +195,41 @@ fn main() {
                 api_key_env.as_deref(),
             );
         }
+        Commands::CitationDbCinii { project, appid } => {
+            lib::commands::citations::cmd_citation_db_cinii(&project, appid.as_deref());
+        }
+        Commands::CitationDbGoogleBooks {
+            project,
+            max_results,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::citations::cmd_citation_db_google_books(
+                &project,
+                max_results,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
+        Commands::SearchReferenceCandidates {
+            project,
+            reference_id,
+            source,
+            fields,
+            max_results,
+            api_key,
+            api_key_env,
+        } => {
+            lib::commands::citations::cmd_search_reference_candidates(
+                &project,
+                &reference_id,
+                &source,
+                &fields,
+                max_results,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+            );
+        }
     }
 }
 
