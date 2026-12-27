@@ -1,4 +1,6 @@
+pub mod citations_extract;
 pub mod commands;
+pub mod docx_reader;
 pub mod docx_writer;
 pub mod emit;
 pub mod final_merge;

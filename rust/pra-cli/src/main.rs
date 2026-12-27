@@ -92,6 +92,18 @@ fn main() {
         Commands::CitationOpenLog { project, log_name } => {
             lib::commands::project::cmd_citation_open_log(&project, &log_name);
         }
+        Commands::PreprocessDocx { project } => {
+            lib::commands::preprocess::cmd_preprocess_docx(&project);
+        }
+        Commands::PreprocessNumbering { project } => {
+            lib::commands::preprocess::cmd_preprocess_numbering(&project);
+        }
+        Commands::PreprocessSections { project } => {
+            lib::commands::preprocess::cmd_preprocess_sections(&project);
+        }
+        Commands::ExtractCitations { project } => {
+            lib::commands::citations::cmd_extract_citations(&project);
+        }
     }
 }
 

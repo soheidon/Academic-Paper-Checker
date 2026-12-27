@@ -183,4 +183,28 @@ pub enum Commands {
         #[arg(long = "log-name")]
         log_name: String,
     },
+
+    /// Extract text and paragraph structure from source/manuscript.docx.
+    PreprocessDocx {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Add paragraph and sentence numbers to extracted manuscript text.
+    PreprocessNumbering {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Split manuscript into sections based on heading styles.
+    PreprocessSections {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Extract and split references and in-text citation markers.
+    ExtractCitations {
+        #[arg(long)]
+        project: String,
+    },
 }

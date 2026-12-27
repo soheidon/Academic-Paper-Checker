@@ -35,6 +35,12 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "delete-all-section-translations-ja",
   "move-finding",
   "citation-open-log",
+  // Phase 3A: docx preprocessing pipeline
+  "preprocess-docx",
+  "preprocess-numbering",
+  "preprocess-sections",
+  // Phase 3B: citation extraction
+  "extract-citations",
 ]);
 
 /** Tauri externalBin path registered in `tauri.conf.json` and `capabilities/default.json`. */
