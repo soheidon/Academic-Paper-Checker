@@ -40,10 +40,11 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "preprocess-docx",
   "preprocess-numbering",
   "preprocess-sections",
-  // Phase 3B/3C: citation extraction, local review actions, & reports
+  // Phase 3B/3C: citation extraction, local review actions, reports, & PDF line numbers
   "extract-citations",
   "citation-db-unmatched-report",
   "citation-viewer-data",
+  "get-line-numbers",
   "accept-reference-candidate",
   "accept-reference-as-is",
   "accept-llm-reference-candidate",

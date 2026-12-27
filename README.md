@@ -13,7 +13,7 @@
 
 ## 現在の状態
 
-**v0.6.0** — バックエンド処理エンジンを同梱 Rust CLI（`pra-cli-rs`、77 コマンド移行済み）へ切り替え済み。以下の機能が利用可能です：
+**v0.6.0** — バックエンド処理エンジンを同梱 Rust CLI（`pra-cli-rs`、全 78 コマンド移行完了）へ切り替え済み。以下の機能が利用可能です：
 
 - プロジェクトの作成・開く・状態復元
 - docx/PDF ファイルの検証と取り込み（3入力モード対応）
@@ -44,7 +44,7 @@
 
 スタートメニューまたはデスクトップの **Academic Paper Checker** を起動してください。
 
-> **注記（レガシー Python 経路）**: 77 コマンドは Rust CLI（`pra-cli-rs`）で動作します。PDF 行番号抽出（`get-line-numbers`）および `figure_table` の補助 PDF 抽出は外部バイナリ `pdfium.dll` 配置まで未移行のため、`python/` ディレクトリはレガシー参照として保持しています。
+> **注記（PDFium 同梱）**: `get-line-numbers` および `figure_table` の補助 PDF 抽出を含む全 78 コマンドが Rust CLI（`pra-cli-rs`）で動作します。PDF 解析には同梱の `pdfium.dll`（BSD 3-Clause / ライセンス表記は `resources/pdfium-licenses/` に同梱）を使用します。`python/` ディレクトリはレガシー参照として保持しています。
 
 > **開発者向け**: ソースコードからビルドする場合は、`git clone` 後 `cd app && npm install && npm run tauri build` でビルドできます（Node.js 20+ と Rust が必要です）。
 
@@ -70,7 +70,7 @@
 ## 動作環境
 
 - **OS**: Windows 11（主対象）
-- **処理エンジン**: 同梱 Rust CLI（`pra-cli-rs`）。レガシー `get-line-numbers` 利用時のみ Python 3.11+ が必要
+- **処理エンジン**: 同梱 Rust CLI（`pra-cli-rs` + `pdfium.dll`、Python 不要）
 
 ## 注意事項
 

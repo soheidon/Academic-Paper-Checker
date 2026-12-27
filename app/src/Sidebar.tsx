@@ -155,6 +155,7 @@ export default function Sidebar({ activeView, onNavigate }: SidebarProps) {
           </li>
         ))}
       </ul>
+      <div className="sidebar-version">v0.6.0</div>
     </nav>
   );
 }

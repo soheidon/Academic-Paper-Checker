@@ -820,6 +820,9 @@ fn main() {
         Commands::CitationViewerData { project } => {
             lib::commands::citation_reports::cmd_citation_viewer_data(&project);
         }
+        Commands::GetLineNumbers { project } => {
+            lib::pdf_lines::cmd_get_line_numbers(&project);
+        }
     }
 }
 

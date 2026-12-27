@@ -26,6 +26,7 @@ export interface CommentCard {
 
 import Sidebar from "./Sidebar";
 import ProgressBar from "./ProgressBar";
+import TitleBar from "./components/TitleBar";
 import HomePanel from "./panels/HomePanel";
 import ProjectPanel from "./panels/ProjectPanel";
 import PreprocessPanel from "./panels/PreprocessPanel";
@@ -6345,8 +6346,10 @@ function App() {
   };
 
   return (
-    <div className="app-layout">
-      <Sidebar activeView={activeView} onNavigate={setActiveView} />
+    <div className="app-shell">
+      <TitleBar />
+      <div className="app-layout">
+        <Sidebar activeView={activeView} onNavigate={setActiveView} />
       <div className="app-main">
         <ProgressBar {...progressProps} />
 
@@ -6852,6 +6855,7 @@ function App() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

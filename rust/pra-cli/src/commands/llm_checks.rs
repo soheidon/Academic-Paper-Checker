@@ -375,10 +375,11 @@ pub fn cmd_run_check(
                             Err(_) => format!("[Error extracting text from {}]", fname),
                         }
                     } else if ext == "pdf" {
-                        format!(
-                            "[PDF file: {} ({} KB) — supplemental PDF text extraction pending pdfium integration]",
-                            fname, size_kb
-                        )
+                        match crate::pdf_lines::extract_pdf_text(&fpath) {
+                            Ok(txt) if !txt.trim().is_empty() => txt,
+                            Ok(_) => format!("[PDF file: {} ({} KB) — no extractable text]", fname, size_kb),
+                            Err(e) => format!("[Error extracting PDF text from {}: {}]", fname, e),
+                        }
                     } else if matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "tiff" | "tif") {
                         format!(
                             "[Image file: {} ({} KB) — visual quality cannot be assessed from text alone]",

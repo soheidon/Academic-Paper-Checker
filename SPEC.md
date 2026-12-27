@@ -12,7 +12,7 @@
 
 ```text
 GUI: Tauri v2 + TypeScript (React)
-処理エンジン: Rust CLI (`pra-cli-rs`, 77 コマンド移行済み) ※`get-line-numbers` のみレガシー Python 参照
+処理エンジン: Rust CLI (`pra-cli-rs`, 全 78 コマンド移行完了 + 同梱 `pdfium.dll`)
 対象OS: Windows 11 を主対象とする
 入力原稿: docx + Wordから保存した行番号付きPDF
 出力: Markdown / JSON / 作業フォルダ
@@ -61,7 +61,7 @@ Tauri v2 + React TypeScript + Rust CLI (`pra-cli-rs`)
 | 層 | 技術 | 役割 |
 |---|---|---|
 | GUI | Tauri v2 + React + TypeScript | 画面表示、ファイル選択、状態管理、CLI 呼び出し（`cliClient.ts` 集約） |
-| 処理エンジン | Rust CLI (`pra-cli-rs`) | docx前処理、文献DB照合、LLM呼び出し、マージ、出力（77 コマンド移行済み。`get-line-numbers` のみ外部 `pdfium.dll` 配置までレガシー Python 参照） |
+| 処理エンジン | Rust CLI (`pra-cli-rs`) | docx/PDF前処理、文献DB照合、LLM呼び出し、マージ、出力（全 78 コマンド移行完了、`pdfium.dll` 同梱） |
 | 通信 | subprocess + NDJSON | CLI を subprocess として起動し、標準出力で JSON Lines を授受 |
 
 ### 2.2 Tauri GUI の役割
@@ -79,7 +79,7 @@ Tauri v2 + React TypeScript + Rust CLI (`pra-cli-rs`)
 
 ### 2.3 Rust CLI（`pra-cli-rs`）の役割（標準）
 
-※ 77 コマンドを移行済み。`get-line-numbers`（外部 `pdfium.dll` 配置待ち）のみレガシー Python CLI を参照する。
+※ 全 78 コマンドを移行完了（`pdfium-render` + 同梱 `pdfium.dll` により `get-line-numbers` および補助 PDF 抽出も Rust 化済み）。
 
 - docx 本文抽出
 - PDF 行番号抽出
@@ -97,7 +97,7 @@ Tauri v2 + React TypeScript + Rust CLI (`pra-cli-rs`)
 
 ### 2.4 通信プロトコル
 
-Tauri から Rust CLI `pra-cli-rs`（レガシー `get-line-numbers` のみ Python CLI）を subprocess として起動し、標準出力で JSON Lines（NDJSON）を授受する。
+Tauri から Rust CLI `pra-cli-rs` を subprocess として起動し、標準出力で JSON Lines（NDJSON）を授受する。
 
 ```text
 Tauri GUI

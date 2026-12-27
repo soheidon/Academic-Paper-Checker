@@ -24,9 +24,93 @@ body {
 
 /* ── Shell layout ───────────────────────────────────────────────────────── */
 
-.app-layout {
+.app-shell {
   display: flex;
+  flex-direction: column;
   height: 100vh;
+  overflow: hidden;
+}
+
+.titlebar {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: var(--surface-toolbar);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  min-width: 0;
+}
+
+.titlebar-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.titlebar-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--foreground);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.titlebar-spacer {
+  flex: 1;
+  height: 100%;
+}
+
+.titlebar-controls {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.titlebar-btn {
+  width: 44px;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.titlebar-btn:hover {
+  background: var(--secondary);
+}
+
+.titlebar-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.titlebar-btn-close:hover {
+  background: var(--destructive);
+  color: var(--primary-foreground);
+}
+
+.app-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
 }
 
 .app-main {
@@ -219,6 +303,16 @@ body {
 }
 
 .sidebar-label {
+  white-space: nowrap;
+}
+
+.sidebar-version {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  border-top: 1px solid var(--border);
   white-space: nowrap;
 }
 

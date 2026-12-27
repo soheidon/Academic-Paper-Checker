@@ -1357,4 +1357,10 @@ pub enum Commands {
         #[arg(long)]
         project: String,
     },
+
+    /// Map paragraph numbers to PDF line numbers using PDFium.
+    GetLineNumbers {
+        #[arg(long)]
+        project: String,
+    },
 }

@@ -16,7 +16,8 @@
         "width": 900,
         "height": 700,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "decorations": false
       }
     ],
     "security": {
@@ -32,6 +33,10 @@
     "active": true,
     "targets": ["nsis"],
     "externalBin": ["binaries/pra-cli-rs"],
+    "resources": [
+      "resources/pdfium.dll",
+      "resources/pdfium-licenses/**/*"
+    ],
     "windows": {
       "nsis": {
         "languages": ["Japanese", "English"],
