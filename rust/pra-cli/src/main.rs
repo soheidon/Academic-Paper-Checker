@@ -554,6 +554,29 @@ fn main() {
                 temperature,
             );
         }
+        Commands::OverallAssessmentCompose {
+            project,
+            slot,
+            provider,
+            base_url,
+            model,
+            api_key,
+            api_key_env,
+            selected_ids,
+            thinking_enabled,
+        } => {
+            lib::commands::llm_verdict::cmd_overall_assessment_compose(
+                &project,
+                &slot,
+                &provider,
+                &base_url,
+                &model,
+                api_key.as_deref(),
+                api_key_env.as_deref(),
+                &selected_ids,
+                thinking_enabled,
+            );
+        }
     }
 }
 

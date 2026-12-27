@@ -69,6 +69,7 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "generate-verdict-detail",
   "edit-verdict",
   "re-evaluate",
+  "overall-assessment-compose",
   // Phase 5C: translation & result edit commands (complete)
   "translate-check-result",
   "translate-external-check",

@@ -1087,6 +1087,263 @@ Respond in this JSON format:\n\
     );
 }
 
+/// `overall-assessment-compose`: Compose final overall assessment (EN + JA) from selected candidates.
+#[allow(clippy::too_many_arguments)]
+pub fn cmd_overall_assessment_compose(
+    project_dir: &str,
+    slot: &str,
+    provider: &str,
+    base_url: &str,
+    model: &str,
+    api_key: Option<&str>,
+    api_key_env: Option<&str>,
+    selected_ids: &str,
+    thinking_enabled: bool,
+) {
+    let task_id = "overall-assessment-compose";
+    let proj_path = Path::new(project_dir);
+    let out_dir = proj_path.join("outputs").join("final").join("_data");
+    if let Err(e) = fs::create_dir_all(&out_dir) {
+        emit::fail("WRITE_ERROR", &format!("Failed to create output dir: {}", e));
+    }
+    let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
+        emit::fail("MISSING_API_KEY", "No API key provided.");
+    };
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": task_id, "step": "validate", "percent": 0, "slot": slot})
+    );
+    println!(
+        "{}",
+        json!({"event": "progress", "task": task_id, "step": "load_candidates", "percent": 20, "slot": slot})
+    );
+
+    let candidates_path = out_dir.join("overall_assessment_candidates.json");
+    if !candidates_path.is_file() {
+        emit::fail(
+            "NO_CANDIDATES",
+            "overall_assessment_candidates.json not found. Run overall-assessment-candidates first.",
+        );
+    }
+    let Some(candidates_data) = read_json_optional(&candidates_path) else {
+        emit::fail("READ_ERROR", "Failed to read or parse overall_assessment_candidates.json");
+    };
+
+    let selection_path = out_dir.join("overall_assessment_selection.json");
+    let id_list: Vec<String> = if !selected_ids.trim().is_empty() {
+        selected_ids
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect()
+    } else if selection_path.is_file() {
+        let Some(sel) = read_json_optional(&selection_path) else {
+            emit::fail(
+                "READ_ERROR",
+                "Failed to read or parse overall_assessment_selection.json",
+            );
+        };
+        sel.get("selected_ids")
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+            .unwrap_or_default()
+    } else {
+        let mut ids = Vec::new();
+        if let Some(sections) = candidates_data.get("sections").and_then(|v| v.as_object()) {
+            for s in sections.values() {
+                if let Some(cands) = s.get("candidates").and_then(|v| v.as_array()) {
+                    for c in cands {
+                        if c.get("recommendation").and_then(|v| v.as_str()) == Some("high") {
+                            if let Some(id) = c.get("id").and_then(|v| v.as_str()) {
+                                ids.push(id.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ids
+    };
+
+    if id_list.is_empty() {
+        emit::fail(
+            "NO_SELECTED_CANDIDATES",
+            "No candidates selected. Provide --selected-ids or ensure the selection file has selected_ids.",
+        );
+    }
+
+    let mut filtered_map = serde_json::Map::new();
+    if let Some(sections) = candidates_data.get("sections").and_then(|v| v.as_object()) {
+        for (sk, s) in sections {
+            let filtered: Vec<Value> = s
+                .get("candidates")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter(|c| {
+                            c.get("id")
+                                .and_then(|v| v.as_str())
+                                .is_some_and(|id| id_list.iter().any(|x| x == id))
+                        })
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            if !filtered.is_empty() {
+                filtered_map.insert(
+                    sk.clone(),
+                    json!({
+                        "label_ja": s.get("label_ja").and_then(|v| v.as_str()).unwrap_or(sk),
+                        "label_en": s.get("label_en").and_then(|v| v.as_str()).unwrap_or(sk),
+                        "candidates": filtered,
+                    }),
+                );
+            }
+        }
+    }
+    let selected_json = serde_json::to_string_pretty(&Value::Object(filtered_map)).unwrap_or_default();
+    let abstract_text = fs::read_to_string(proj_path.join("sections").join("abstract.txt")).ok();
+    let free_text = fs::read_to_string(out_dir.join("free_text.md")).ok();
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": task_id, "step": "building_prompt", "percent": 30, "slot": slot})
+    );
+    let msgs = crate::llm_prompts::build_overall_assessment_compose_messages(
+        &selected_json,
+        abstract_text.as_deref(),
+        free_text.as_deref(),
+    );
+    let prov = LlmProvider::new(slot, provider, base_url, model, &resolved_key);
+
+    println!(
+        "{}",
+        json!({
+            "event": "progress",
+            "task": task_id,
+            "step": "composing_en",
+            "percent": 40,
+            "slot": slot,
+            "model": model,
+            "provider": provider,
+        })
+    );
+    let (max_tok, timeout_sec) = if thinking_enabled {
+        (16_384u64, 300u64)
+    } else {
+        (8_192u64, 120u64)
+    };
+    let res = chat_completion(&prov, &msgs, max_tok, Some(0.3), timeout_sec, thinking_enabled);
+    if !res.ok {
+        emit::fail(
+            "LLM_CALL_FAILED",
+            &format!(
+                "English composition failed: {}",
+                res.error.as_deref().unwrap_or("Unknown error")
+            ),
+        );
+    }
+    let raw = res.content.as_deref().unwrap_or("");
+    let Some(parsed) = parse_llm_json(raw) else {
+        let preview = if raw.is_empty() {
+            "(content empty)".to_string()
+        } else {
+            truncate_chars(raw, 500).to_string()
+        };
+        emit::fail(
+            "PARSE_ERROR",
+            &format!("Failed to parse LLM response as JSON. Raw content (first 500 chars): {}", preview),
+        );
+    };
+    let assessment_en = parsed
+        .get("assessment_en")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let summary_en = parsed
+        .get("summary_en")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if assessment_en.is_empty() {
+        emit::fail("EMPTY_ASSESSMENT", "LLM returned empty English assessment.");
+    }
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": task_id, "step": "translating_ja", "percent": 70, "slot": slot})
+    );
+    let tmsgs = crate::llm_prompts::build_overall_assessment_translate_messages(&assessment_en);
+    let tres = chat_completion(&prov, &tmsgs, max_tok.min(8192), Some(0.0), 120, false);
+    let (assessment_ja, summary_ja, translate_model) = if tres.ok {
+        let ja = tres.content.as_deref().unwrap_or("").trim().to_string();
+        let sj = truncate_chars(&ja, 300).to_string();
+        (ja, sj, tres.model)
+    } else {
+        (String::new(), String::new(), None)
+    };
+
+    println!(
+        "{}",
+        json!({"event": "progress", "task": task_id, "step": "save", "percent": 90, "slot": slot})
+    );
+    let now = jst_now_iso();
+    let md_content = format!(
+        "# 全体所感\n\n{}\n\n---\n\n# General Impressions\n\n{}\n",
+        assessment_ja, assessment_en
+    );
+    if let Err(e) = fs::write(out_dir.join("overall_assessment.md"), &md_content) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write overall_assessment.md: {}", e));
+    }
+
+    let json_data = json!({
+        "assessment_en": assessment_en,
+        "assessment_ja": assessment_ja,
+        "summary_en": summary_en,
+        "summary_ja": summary_ja,
+        "generated_at": now,
+        "model": res.model,
+        "translate_model": translate_model,
+        "selected_ids": id_list,
+        "selected_count": id_list.len(),
+    });
+    if let Err(e) = fs::write(
+        out_dir.join("overall_assessment.json"),
+        serde_json::to_string_pretty(&json_data).unwrap_or_default(),
+    ) {
+        emit::fail("WRITE_ERROR", &format!("Failed to write overall_assessment.json: {}", e));
+    }
+
+    let proj_json = proj_path.join("project.json");
+    if let Some(mut proj) = read_json_optional(&proj_json) {
+        if let Some(obj) = proj.as_object_mut() {
+            obj.insert("updated_at".to_string(), json!(now));
+            let oa = obj.entry("overall_assessment").or_insert_with(|| json!({}));
+            if let Some(oa_obj) = oa.as_object_mut() {
+                oa_obj.insert("compose_at".to_string(), json!(now));
+            }
+        }
+        if let Err(e) = fs::write(&proj_json, serde_json::to_string_pretty(&proj).unwrap_or_default()) {
+            emit::fail("WRITE_ERROR", &format!("Failed to update project.json: {}", e));
+        }
+    }
+
+    println!(
+        "{}",
+        json!({
+            "event": "done",
+            "task": task_id,
+            "slot": slot,
+            "model": res.model,
+            "content": serde_json::to_string(&json_data).unwrap_or_default(),
+            "assessment_length": assessment_en.chars().count() + assessment_ja.chars().count(),
+            "selected_count": id_list.len(),
+            "message": format!("Overall assessment composed from {} candidates.", id_list.len()),
+        })
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

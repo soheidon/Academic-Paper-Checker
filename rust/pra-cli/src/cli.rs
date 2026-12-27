@@ -813,4 +813,34 @@ pub enum Commands {
         #[arg(long)]
         temperature: Option<f64>,
     },
+
+    /// Compose the final overall assessment from selected candidates.
+    OverallAssessmentCompose {
+        #[arg(long)]
+        project: String,
+
+        #[arg(long)]
+        slot: String,
+
+        #[arg(long)]
+        provider: String,
+
+        #[arg(long = "base-url", default_value = "")]
+        base_url: String,
+
+        #[arg(long)]
+        model: String,
+
+        #[arg(long = "api-key")]
+        api_key: Option<String>,
+
+        #[arg(long = "api-key-env")]
+        api_key_env: Option<String>,
+
+        #[arg(long = "selected-ids", default_value = "")]
+        selected_ids: String,
+
+        #[arg(long = "thinking-enabled", default_value_t = false)]
+        thinking_enabled: bool,
+    },
 }

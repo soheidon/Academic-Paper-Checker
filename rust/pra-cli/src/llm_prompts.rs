@@ -1086,6 +1086,133 @@ Example: {\"solution\": \"Possible approaches in English...\", \"solution_ja\": 
     ]
 }
 
+pub fn build_overall_assessment_compose_messages(
+    selected_candidates_json: &str,
+    abstract_text: Option<&str>,
+    free_text: Option<&str>,
+) -> Vec<Value> {
+    let system_prompt = r#"You are an experienced manuscript check assistant composing the final overall assessment
+for a manuscript check. You have been given user-selected candidate text
+blocks across four sections (novelty, journal fit, achievements, key issues)
+plus optional free-text notes from the reviewer. Your task is to arrange and
+integrate them into a cohesive, flowing assessment.
+
+CRITICAL: Write in ENGLISH only. A separate step will handle Japanese translation.
+
+The assessment should flow naturally as a single integrated text — do NOT
+output separate sections or bullet points. The text should read as a
+professional check report.
+
+ARRANGEMENT RULES:
+- Order the content to tell a coherent story, NOT necessarily in section order.
+- A natural flow might be: (1) theme/novelty context, (2) journal fit,
+  (3) what the manuscript does well, (4) what needs improvement,
+  (5) free-text remarks woven in naturally.
+- Merge related points from different sections where they overlap.
+- The free text should be blended in naturally — do NOT quote it verbatim
+  or label it as "free text".
+
+Structure the assessment as follows:
+1. Open with an overall impression that incorporates the theme/novelty and
+   journal fit assessments naturally
+2. Present achievements and strengths
+3. Transition into key issues, organizing them thematically
+4. Integrate any free-text remarks where they fit naturally
+5. End with a brief summary paragraph on the overall state of the manuscript
+
+CRITICAL — Tone:
+- Use tentative, constructive, collegial language
+- NEVER use imperative/command forms. Instead use: "might benefit from",
+  "could consider", "may wish to", "it would be helpful to"
+
+IMPORTANT:
+- Use ONLY the selected candidates and free text; do not introduce new content
+- Remove redundancies and integrate smoothly
+- Aim for 3-5 paragraphs
+- This is a PEER REVIEW assessment, not a cover letter or editor's note
+
+OUTPUT FORMAT (REQUIRED):
+Respond with ONLY a valid JSON object:
+
+{
+  "assessment_en": "English overall assessment (3-5 paragraphs, integrated flow)",
+  "summary_en": "1-2 sentence summary in English (used as basis for final verdict)"
+}"#;
+
+    let mut user_parts = Vec::new();
+    if let Some(ab) = abstract_text.map(str::trim).filter(|s| !s.is_empty()) {
+        user_parts.push("## Manuscript Abstract (for context)".to_string());
+        user_parts.push(String::new());
+        if ab.chars().count() > 1500 {
+            user_parts.push(format!("{}\n...(truncated)", truncate_chars(ab, 1500)));
+        } else {
+            user_parts.push(ab.to_string());
+        }
+        user_parts.push(String::new());
+    }
+    user_parts.push("## Selected Candidate Blocks".to_string());
+    user_parts.push(String::new());
+    user_parts.push(selected_candidates_json.to_string());
+    user_parts.push(String::new());
+
+    if let Some(ft) = free_text.map(str::trim).filter(|s| !s.is_empty()) {
+        user_parts.push("## Reviewer's Free-Text Notes".to_string());
+        user_parts.push(String::new());
+        if ft.chars().count() > 3000 {
+            user_parts.push(format!("{}\n...(truncated)", truncate_chars(ft, 3000)));
+        } else {
+            user_parts.push(ft.to_string());
+        }
+        user_parts.push(String::new());
+    }
+    user_parts.push("## Instructions".to_string());
+    user_parts.push(
+        "Compose the final overall assessment using ONLY the selected candidates \
+and free-text notes above. Arrange them into a logically flowing narrative \
+that reads as a cohesive check report. Do NOT simply concatenate \
+sections — reorder and merge related points for coherence. \
+The output must be JSON with assessment_en and summary_en keys."
+            .to_string(),
+    );
+
+    let mut user_message = user_parts.join("\n");
+    if user_message.chars().count() > 60_000 {
+        user_message = truncate_chars(&user_message, 60_000).to_string();
+    }
+    vec![
+        json!({"role": "system", "content": system_prompt}),
+        json!({"role": "user", "content": user_message}),
+    ]
+}
+
+pub fn build_overall_assessment_translate_messages(assessment_en: &str) -> Vec<Value> {
+    let system_prompt = r#"You are a professional academic translator. Translate the following English
+pre-submission check overall assessment into natural, fluent Japanese.
+
+CRITICAL — Tone in Japanese:
+- Use tentative, constructive, collegial language
+- Use 「〜が考えられます」「〜するとよいかもしれません」
+  「〜という印象を受けます」
+- NEVER use 「〜すべきだ」「〜しなさい」
+- Maintain the original meaning precisely
+- The output should read as a natural Japanese academic text
+
+CRITICAL — Output ONLY the Japanese translation. Do NOT include the original
+English, any explanations, or any markdown formatting beyond plain paragraphs."#;
+
+    let mut user_message = format!(
+        "Translate the following English overall assessment into Japanese. Output ONLY the Japanese text, no English, no explanations:\n\n{}",
+        assessment_en
+    );
+    if user_message.chars().count() > 40_000 {
+        user_message = truncate_chars(&user_message, 40_000).to_string();
+    }
+    vec![
+        json!({"role": "system", "content": system_prompt}),
+        json!({"role": "user", "content": user_message}),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
