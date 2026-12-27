@@ -13,7 +13,7 @@
 
 ## 現在の状態
 
-**v0.6.0** — バックエンド処理エンジンを同梱 Rust CLI（`pra-cli-rs`、全 78 コマンド移行完了）へ切り替え済み。以下の機能が利用可能です：
+**v0.6.0** — バックエンド処理エンジンを同梱 Rust CLI（`pra-cli-rs`、全 78 コマンド移行完了）へ切り替え済み。`python/` ディレクトリを削除し、UI も Mist Light Theme・カスタムタイトルバー・新アイコン（アプリ／インストーラー／アンインストーラー）・ログアコーディオン（既定で折りたたみ）・プロジェクト画面直行構成へ刷新しました。以下の機能が利用可能です：
 
 - プロジェクトの作成・開く・状態復元
 - docx/PDF ファイルの検証と取り込み（3入力モード対応）
@@ -44,7 +44,7 @@
 
 スタートメニューまたはデスクトップの **Academic Paper Checker** を起動してください。
 
-> **注記（PDFium 同梱）**: `get-line-numbers` および `figure_table` の補助 PDF 抽出を含む全 78 コマンドが Rust CLI（`pra-cli-rs`）で動作します。PDF 解析には同梱の `pdfium.dll`（BSD 3-Clause / ライセンス表記は `resources/pdfium-licenses/` に同梱）を使用します。`python/` ディレクトリはレガシー参照として保持しています。
+> **注記（PDFium 同梱）**: `get-line-numbers` および `figure_table` の補助 PDF 抽出を含む全 78 コマンドが Rust CLI（`pra-cli-rs`）で動作します。PDF 解析には同梱の `pdfium.dll`（BSD 3-Clause / ライセンス表記は `resources/pdfium-licenses/` に同梱）を使用します。
 
 > **開発者向け**: ソースコードからビルドする場合は、`git clone` 後 `cd app && npm install && npm run tauri build` でビルドできます（Node.js 20+ と Rust が必要です）。
 
@@ -65,7 +65,7 @@
 |---|---|---|---|
 | docx_only | 必須 | なし | 段落・文番号のみで位置表示 |
 | docx_with_pdf | 必須 | あり | PDF あり、行番号抽出は未実行 |
-| docx_with_line_numbered_pdf | 必須 | あり | 行番号抽出成功（将来実装） |
+| docx_with_line_numbered_pdf | 必須 | あり | 行番号抽出成功（`pdfium.dll` により対応） |
 
 ## 動作環境
 
@@ -96,7 +96,7 @@ These restrictions are equivalent to the Creative Commons **CC BY-NC-ND 4.0**
 ## 開発ドキュメント
 
 - [SPEC.md](SPEC.md) — 全体仕様（機能別）
-- [docs/SPEC_CLI.md](docs/SPEC_CLI.md) — Python CLI 詳細仕様
+- [docs/SPEC_CLI.md](docs/SPEC_CLI.md) — CLI 詳細仕様（v0.5.0 以前の Python CLI 仕様ベース・現行は Rust `pra-cli-rs`）
 - [docs/SPEC_PROJECT_STRUCTURE.md](docs/SPEC_PROJECT_STRUCTURE.md) — リポジトリ・作業フォルダ構成
 - [docs/SPEC_PREPROCESS.md](docs/SPEC_PREPROCESS.md) — 前処理仕様
 - [docs/SPEC_CITATION_EXTRACTION.md](docs/SPEC_CITATION_EXTRACTION.md) — 引用文献抽出仕様

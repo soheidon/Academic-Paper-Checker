@@ -20,17 +20,6 @@ const iconProps = {
 
 const MENU_ITEMS: MenuItem[] = [
   {
-    key: "home",
-    label: "ホーム",
-    icon: (
-      <svg {...iconProps}>
-        <path d="M3 10.5 12 3l9 7.5" />
-        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-        <path d="M9.5 21v-6h5v6" />
-      </svg>
-    ),
-  },
-  {
     key: "project",
     label: "プロジェクト",
     icon: (

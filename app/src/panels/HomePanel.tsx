@@ -1,9 +1,7 @@
 interface HomePanelProps {
   setupPhase: string;
   setupLog: string;
-  healthcheckStatus: string | null;
   onRunSetup: () => void;
-  onRunHealthcheck: () => void;
   projectPath: string;
   projectCreated: boolean;
   sourceAttached: boolean;
@@ -19,9 +17,7 @@ interface HomePanelProps {
 export default function HomePanel({
   setupPhase,
   setupLog,
-  healthcheckStatus,
   onRunSetup,
-  onRunHealthcheck,
   projectPath,
   projectCreated,
   sourceAttached,
@@ -173,28 +169,6 @@ export default function HomePanel({
       )}
 
       <div className="panel" style={{ marginTop: 16 }}>
-        <h2>システム</h2>
-        <div className="row">
-          <button
-            onClick={onRunHealthcheck}
-            disabled={healthcheckStatus === "running"}
-          >
-            {healthcheckStatus === "running"
-              ? "接続確認中..."
-              : "CLI 接続確認"}
-          </button>
-          {healthcheckStatus && healthcheckStatus !== "running" && (
-            <span className={`status-chip ${healthcheckStatus === "ok" ? "ok" : "err"}`}>
-              {healthcheckStatus === "ok" ? "正常" : "エラー"}
-            </span>
-          )}
-          {healthcheckStatus === "running" && (
-            <span className="status-chip running">実行中...</span>
-          )}
-        </div>
-      </div>
-
-      <div className="panel" style={{ marginTop: 12 }}>
         <h2>進捗サマリー</h2>
         <p className="home-progress-text">
           {doneCount} / {stages.length} ステップ完了

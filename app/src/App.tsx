@@ -207,7 +207,7 @@ function App() {
   const [statusMessage, setStatusMessage] = useState<{text: string; type: "ok"|"error"|"info"}|null>(null);
   const [preprocessResults, setPreprocessResults] = useState<Record<string, string>>({});
   const [crossrefSummary, setCrossrefSummary] = useState("");
-  const [logExpanded, setLogExpanded] = useState(true);
+  const [logExpanded, setLogExpanded] = useState(false);
   const [logHeight, setLogHeight] = useState(150);
 
   // ── Auto-setup state ──
@@ -6362,13 +6362,11 @@ function App() {
         </div>
 
         <div className="app-content">
-          {activeView === "home" && (
+          {(setupPhase === "setup_needed" || setupPhase === "installing" || setupPhase === "installed_verifying" || setupPhase === "error") ? (
             <HomePanel
               setupPhase={setupPhase}
               setupLog={setupLog}
-              healthcheckStatus={healthcheckStatus}
               onRunSetup={runSetup}
-              onRunHealthcheck={runHealthcheck}
               projectPath={projectPath}
               projectCreated={projectCreated}
               sourceAttached={sourceAttached}
@@ -6380,7 +6378,8 @@ function App() {
               finalMergeDone={finalMergeDone}
               statusMessage={statusMessage}
             />
-          )}
+          ) : (
+          <>
           {activeView === "project" && (
             <ProjectPanel
               projectPath={projectPath}
@@ -6800,6 +6799,8 @@ function App() {
               onSaveAppSettings={saveAppSettings}
             />
           )}
+          </>
+          )}
         </div>
 
         {/* Bottom collapsible log pane */}
@@ -6821,18 +6822,29 @@ function App() {
               title="ドラッグで高さを変更"
             />
           )}
-          <div className="app-log-header">
+          <div
+            className="app-log-header"
+            onClick={() => setLogExpanded((v) => !v)}
+          >
             <button
+              type="button"
               className="log-toggle-btn"
-              onClick={() => setLogExpanded((v) => !v)}
+              aria-expanded={logExpanded}
+              onClick={(e) => {
+                e.stopPropagation();
+                setLogExpanded((v) => !v);
+              }}
             >
-              {logExpanded ? "▼" : "▲"} ログ
+              {logExpanded ? "▼" : "▶"} ログ
               {logs.length > 0 && (
                 <span className="log-count">{logs.length}</span>
               )}
             </button>
             {logExpanded && (
-              <div className="log-header-actions">
+              <div
+                className="log-header-actions"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <button onClick={copyLogs} className="clear-btn">ログをコピー</button>
                 <button onClick={clearLogs} className="clear-btn">ログを消去</button>
               </div>

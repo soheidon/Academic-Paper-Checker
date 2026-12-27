@@ -1,6 +1,8 @@
 # SPEC_CLI.md
 
-# Python CLI 詳細仕様
+# CLI 詳細仕様（旧 Python CLI ベース）
+
+> **v0.6.0 注記**: 本書は v0.5.0 以前の Python CLI（`pra-cli`）をベースに書かれたインターフェース仕様です。v0.6.0 にて全 78 コマンドを同梱 Rust CLI（`pra-cli-rs` / `rust/pra-cli/`）へ移行し、`python/` ディレクトリは削除済みです。コマンド名・入出力契約の参照資料として利用してください。
 
 ## 0. この文書の位置づけ
 

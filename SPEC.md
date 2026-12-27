@@ -786,7 +786,7 @@ Markdown から変換したプレーンテキスト。罫線に Unicode ボッ�
 
 - OS の資格情報ストア（Windows Credential Manager / DPAPI）に保存
 - `project.json` や平文設定ファイルには保存しない
-- CLI（`pra-cli-rs` / レガシー経路は Python CLI）へは環境変数または引数で受け渡し
+- CLI（`pra-cli-rs`）へは環境変数または引数で受け渡し
 
 ### 11.5 注意文言（アプリ内表示）
 

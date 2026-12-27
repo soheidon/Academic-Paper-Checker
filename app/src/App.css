@@ -173,9 +173,15 @@ body {
   padding: 4px 16px;
   background: var(--secondary);
   border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.app-log-header:hover {
+  background: var(--border);
 }
 
 .log-toggle-btn {
+  flex: 1;
   background: none;
   border: none;
   font-size: 12px;
@@ -186,10 +192,11 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  text-align: left;
 }
 
 .log-toggle-btn:hover {
-  background: var(--border);
+  background: transparent;
   border: none;
 }
 
