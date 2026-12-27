@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicedoc/open-tauri/main/schemas/config.schema.json",
   "productName": "Academic Paper Checker",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "identifier": "com.academicpaperchecker.app",
   "build": {
     "beforeDevCommand": "npm run dev",

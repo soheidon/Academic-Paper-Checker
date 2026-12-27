@@ -710,9 +710,10 @@ function App() {
             if (parsed.event === "healthcheck" && parsed.status === "ok") {
               setHealthcheckStatus("ok");
               setSetupPhase("ready");
-              setSetupLog((prev) => prev + "\n\nヘルスチェック: OK\nPython " + parsed.python_version + "\nCLI " + parsed.package_version);
+              const rtLine = parsed.engine === "rust" || parsed.runtime === "rust" ? "Runtime: Rust CLI" : `Python ${parsed.python_version ?? "unknown"}`;
+              setSetupLog((prev) => prev + `\n\nヘルスチェック: OK\n${rtLine}\nCLI ${parsed.package_version}`);
               try { localStorage.setItem("pra-setup-completed", "true"); } catch {}
-              setStatusMessage({ text: "Python CLI のセットアップが完了しました。", type: "ok" });
+              setStatusMessage({ text: "CLI のヘルスチェックが完了しました。", type: "ok" });
               return;
             }
           } catch { addLog({ event: "stdout", message: line }); }

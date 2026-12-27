@@ -814,6 +814,12 @@ fn main() {
                 &project, &reference_id, &slot, &provider, &base_url, &model, api_key.as_deref(), api_key_env.as_deref(),
             );
         }
+        Commands::CitationDbUnmatchedReport { project } => {
+            lib::commands::citation_reports::cmd_citation_db_unmatched_report(&project);
+        }
+        Commands::CitationViewerData { project } => {
+            lib::commands::citation_reports::cmd_citation_viewer_data(&project);
+        }
     }
 }
 

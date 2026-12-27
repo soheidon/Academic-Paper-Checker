@@ -1,6 +1,6 @@
 [package]
 name = "pra_cli_rs"
-version = "0.1.0"
+version = "0.6.0"
 edition = "2021"
 description = "Rust CLI for Academic Paper Checker — incrementally replacing Python backend modules"
 

@@ -1537,6 +1537,17 @@ pub fn cmd_overall_assessment_candidates(
             emit::fail("INVALID_SECTION", &format!("Unsupported section: {}", sec));
         }
     }
+    if !matches!(
+        tone_key,
+        "positive" | "mild_positive" | "neutral" | "mild_negative" | "negative"
+    ) {
+        emit::fail("INVALID_TONE", &format!("Unsupported tone: {}", tone_key));
+    }
+    for f in focus_keys {
+        if !matches!(f.as_str(), "theme" | "data" | "analysis" | "writing" | "general") {
+            emit::fail("INVALID_FOCUS", &format!("Unsupported focus: {}", f));
+        }
+    }
     let Some(resolved_key) = resolve_llm_api_key(api_key, api_key_env, slot) else {
         emit::fail("MISSING_API_KEY", "No API key provided.");
     };

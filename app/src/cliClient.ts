@@ -24,8 +24,9 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "convert-md-to-txt",
   "convert-md-to-docx",
   "parse-llm-json",
-  // Phase 2: project management & local operations (healthcheck stays on Python until Phase 6)
+  // Phase 2 & 6: project management, local operations, & healthcheck
   "check-env",
+  "healthcheck",
   "init-project",
   "validate-input",
   "attach-source",
@@ -39,8 +40,10 @@ export const RUST_MIGRATED_COMMANDS: ReadonlySet<string> = new Set<string>([
   "preprocess-docx",
   "preprocess-numbering",
   "preprocess-sections",
-  // Phase 3B: citation extraction & local review actions
+  // Phase 3B/3C: citation extraction, local review actions, & reports
   "extract-citations",
+  "citation-db-unmatched-report",
+  "citation-viewer-data",
   "accept-reference-candidate",
   "accept-reference-as-is",
   "accept-llm-reference-candidate",

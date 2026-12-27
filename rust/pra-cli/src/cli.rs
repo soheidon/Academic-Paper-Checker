@@ -1345,4 +1345,16 @@ pub enum Commands {
         #[arg(long = "api-key-env")]
         api_key_env: Option<String>,
     },
+
+    /// Generate unmatched references review report from DB results.
+    CitationDbUnmatchedReport {
+        #[arg(long)]
+        project: String,
+    },
+
+    /// Generate unified citation viewer data JSON for the GUI.
+    CitationViewerData {
+        #[arg(long)]
+        project: String,
+    },
 }
